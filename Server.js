@@ -2,7 +2,7 @@ require('dotenv').config();
 
 const SUPA_URL = process.env.SUPABASE_URL;
 const SUPA_KEY = process.env.SUPABASE_SERVICE_KEY;
-console.log('ENV KEYS:', Object.keys(process.env).sort().join(', '));
+
 
 
 

@@ -63,7 +63,7 @@ useEffect(() => {
   };
 
 if (isReset) return (
-  <div style={{ minHeight: '100vh', background: '#0a0f1a', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+  <div style={{ minHeight: '100dvh', background: '#0a0f1a', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
     <div style={{ maxWidth: 400, width: '100%', background: '#1a1a2e', borderRadius: 16, padding: 32 }}>
       <h2 style={{ color: 'white', marginBottom: 24 }}>🔑 Nouveau mot de passe</h2>
       <input type="password" placeholder="Nouveau mot de passe"
@@ -90,7 +90,7 @@ if (showLegal) return <Legal type={showLegal} onBack={() => setShowLegal(null)} 
 
   return (
     
-    <div style={{ minHeight: '100vh', background: '#0a0f1a', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+    <div style={{ minHeight: '100dvh', background: '#0a0f1a', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ background: '#0e1420', border: '1px solid #1c2535', borderRadius: 18, padding: 32, width: '100%', maxWidth: 400 }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <div style={{ marginBottom: 16 }}>

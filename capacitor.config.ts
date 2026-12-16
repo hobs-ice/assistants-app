@@ -4,9 +4,10 @@ const config: CapacitorConfig = {
   appId: 'com.macalfer.app',
   appName: 'MacAlfer',
   webDir: 'build',
+  backgroundColor: '#1a1a2e',
   ios: {
     scrollEnabled: true,
-    contentInset: 'always',
+    contentInset: 'never',
     allowsLinkPreview: false
   },
   plugins: {
@@ -16,7 +17,4 @@ const config: CapacitorConfig = {
   }
 };
 
-
 export default config;
-
-

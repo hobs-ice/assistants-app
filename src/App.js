@@ -59,15 +59,15 @@ const [menuOuvert, setMenuOuvert] = useState(false);
     <div className="home">
       <div className="header">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, position: 'relative' }}>
-          <div style={{ width: 32 }} />
-          <h1 style={{ margin: 0, flex: 1, textAlign: 'center' }}>MACAIFER</h1>
           <button onClick={() => setMenuOuvert(!menuOuvert)}
-            style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', fontSize: 24, padding: 0, width: 32, lineHeight: 1 }}>
-            ☰
-          </button>
+  style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', fontSize: 24, padding: 0, width: 32, lineHeight: 1 }}>
+  ☰
+</button>
+<h1 style={{ margin: 0, flex: 1, textAlign: 'center' }}>MACAIFER</h1>
+<div style={{ width: 32 }} />
 
           {menuOuvert && (
-            <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 8, background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: 8, minWidth: 200, zIndex: 100, boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>
+            <div style={{ position: 'absolute', top: '100%', left: 0, marginTop: 8, background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: 8, minWidth: 200, zIndex: 100, boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>
 
               {isPremium && !isIOS && !appleTransactionId && (
                 <button onClick={async () => {
@@ -121,14 +121,14 @@ const [menuOuvert, setMenuOuvert] = useState(false);
         
 
 {!isPremium && trialExpired && !isIOS && (
-  <button onClick={onSubscribe} style={{ background: '#f0b429', border: 'none', borderRadius: 8, color: '#080b12', cursor: 'pointer', fontSize: 12, padding: '6px 12px', width: '100%', marginBottom: 8, fontWeight: 700 }}>
+  <button onClick={onSubscribe} style={{ background: '#f0b429', border: 'none', borderRadius: 8, color: '#080b12', cursor: 'pointer', fontSize: 12, padding: '6px 12px', width: '100%', maxWidth: 280, display: 'block', margin: '0 auto 8px', fontWeight: 700 }}>
         ✨ Essayer 7 jours gratuitement
 
   </button>
 )}
 
 {!isPremium && trialExpired && isIOS && (
-  <button onClick={onSubscribe} style={{ background: '#f0b429', border: 'none', borderRadius: 8, color: '#080b12', cursor: 'pointer', fontSize: 12, padding: '6px 12px', width: '100%', marginBottom: 8, fontWeight: 700 }}>
+  <button onClick={onSubscribe} style={{ background: '#f0b429', border: 'none', borderRadius: 8, color: '#080b12', cursor: 'pointer', fontSize: 12, padding: '6px 12px', width: '100%', maxWidth: 280, display: 'block', margin: '0 auto 8px', fontWeight: 700 }}>
     ✨ Essayer 7 jours gratuitement
   </button>
 )}
@@ -170,7 +170,7 @@ function Assistant({ id, onBack, hasAccess, isPremium, trialExpired, iapProduct 
 
 
   if (!hasAccess(id)) return (
-    <div style={{ minHeight: '100vh', background: '#0a0f1a', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+    <div style={{ minHeight: '100dvh', background: '#0a0f1a', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 56, marginBottom: 12 }}>🔓</div>
         <div style={{ color: 'white', fontSize: 24, fontWeight: 800, marginBottom: 6 }}>
