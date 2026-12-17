@@ -36,6 +36,7 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 
 
 
@@ -87,7 +88,7 @@ reasoning_effort: 'low',
           'Authorization': `Bearer ${GROQ_API_KEY}`
         },
         body: JSON.stringify({
-          model: 'openai/gpt-oss-120b',
+          model: GROQ_MODEL,
           messages: req.body.messages,
           max_tokens: 2000,
 reasoning_effort: 'low',
@@ -95,7 +96,7 @@ reasoning_effort: 'low',
         })
       });
       const data = await response.json();
-      logUsage('groq', 'openai/gpt-oss-120b', data.usage?.prompt_tokens, data.usage?.completion_tokens);
+      logUsage('groq', GROQ_MODEL, data.usage?.prompt_tokens, data.usage?.completion_tokens);
       if (!data.choices) {
   console.error('Erreur Groq:', JSON.stringify(data));
   return res.status(502).json({ error: data.error?.message || 'Erreur Groq' });
