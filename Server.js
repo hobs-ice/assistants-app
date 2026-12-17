@@ -212,3 +212,16 @@ app.get('/api/hudoc', async (req, res) => {
 });
 
 app.listen(3002, () => console.log('✅ Serveur Groq démarré sur port 3002'));
+
+app.get('/health-ia', async (req, res) => {
+  try {
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${GROQ_API_KEY}` },
+      body: JSON.stringify({ model: GROQ_MODEL, messages: [{ role: 'user', content: 'ok' }], max_tokens: 5 })
+    });
+    const d = await r.json();
+    if (!d.choices) return res.status(503).json({ ok: false, error: d.error?.message });
+    res.json({ ok: true });
+  } catch (e) { res.status(503).json({ ok: false }); }
+});
