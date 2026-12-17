@@ -42,70 +42,94 @@ const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 
 
 
+const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5';
+const ANTHROPIC_VISION_MODEL = process.env.ANTHROPIC_VISION_MODEL || 'claude-sonnet-4-6';
+const GROQ_MODELS = [GROQ_MODEL, 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'];
+
+async function callAnthropic(model, messages) {
+  const system = messages
+    .filter(m => m.role === 'system')
+    .map(m => (typeof m.content === 'string' ? m.content : ''))
+    .filter(Boolean)
+    .join('\n\n');
+  const chat = messages.filter(m => m.role !== 'system');
+  const body = { model, max_tokens: 2000, temperature: 0.7, messages: chat };
+  if (system) body.system = system;
+
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': process.env.ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01',
+    },
+    body: JSON.stringify(body),
+  });
+  const data = await r.json();
+  if (!data.content) {
+    throw new Error(data.error?.message || 'Erreur Anthropic');
+  }
+  logUsage('anthropic', model, data.usage?.input_tokens, data.usage?.output_tokens);
+  return data.content.filter(c => c.type === 'text').map(c => c.text).join('');
+}
+
+async function callGroq(messages) {
+  let lastError;
+  for (const model of GROQ_MODELS) {
+    try {
+      const body = { model, messages, max_tokens: 2000, temperature: 0.7 };
+      if (model.startsWith('openai/gpt-oss')) body.reasoning_effort = 'low';
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${GROQ_API_KEY}`,
+        },
+        body: JSON.stringify(body),
+      });
+      const data = await r.json();
+      if (data.choices) {
+        logUsage('groq', model, data.usage?.prompt_tokens, data.usage?.completion_tokens);
+        return data.choices[0].message.content;
+      }
+      lastError = data.error?.message || 'Erreur Groq';
+      console.error(`Groq ${model} a échoué:`, lastError);
+    } catch (e) {
+      lastError = e.message;
+      console.error(`Groq ${model} erreur:`, e);
+    }
+  }
+  throw new Error(lastError || 'Tous les modèles Groq ont échoué');
+}
+
 app.post('/api/claude', async (req, res) => {
-  
-
   try {
-    const hasImage = req.body.messages?.some(m => 
-  Array.isArray(m.content) && m.content.some(c => 
-    c.type === 'image' || c.type === 'image_url' || c.source?.type === 'base64'
-  )
-  
-);
-
-
-
-
+    const messages = req.body.messages || [];
+    const hasImage = messages.some(
+      m =>
+        Array.isArray(m.content) &&
+        m.content.some(
+          c => c.type === 'image' || c.type === 'image_url' || c.source?.type === 'base64'
+        )
+    );
 
     if (hasImage) {
-      // Utiliser Claude pour les images
-      
-const response = await fetch('https://api.anthropic.com/v1/messages', {
-
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': process.env.ANTHROPIC_API_KEY,
-          'anthropic-version': '2023-06-01'
-        },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
-          max_tokens: 2000,
-reasoning_effort: 'low',
-          messages: req.body.messages
-        })
-      });
-            const data = await response.json();
-      logUsage('anthropic', 'claude-sonnet-4-6', data.usage?.input_tokens, data.usage?.output_tokens);
-      res.json({ content: data.content });
-
-    } else {
-      // Utiliser Groq pour le texte
-      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${GROQ_API_KEY}`
-        },
-        body: JSON.stringify({
-          model: GROQ_MODEL,
-          messages: req.body.messages,
-          max_tokens: 2000,
-reasoning_effort: 'low',
-          temperature: 0.7
-        })
-      });
-      const data = await response.json();
-      logUsage('groq', GROQ_MODEL, data.usage?.prompt_tokens, data.usage?.completion_tokens);
-      if (!data.choices) {
-  console.error('Erreur Groq:', JSON.stringify(data));
-  return res.status(502).json({ error: data.error?.message || 'Erreur Groq' });
-}
-res.json({ content: [{ text: data.choices[0].message.content }] });
+      const text = await callAnthropic(ANTHROPIC_VISION_MODEL, messages);
+      return res.json({ content: [{ text }] });
     }
+
+    try {
+      const text = await callAnthropic(ANTHROPIC_MODEL, messages);
+      return res.json({ content: [{ text }] });
+    } catch (e) {
+      console.error('Anthropic a échoué, bascule sur Groq:', e.message);
+    }
+
+    const text = await callGroq(messages);
+    res.json({ content: [{ text }] });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: err.message });
+    res.status(502).json({ error: err.message });
   }
 });
 
