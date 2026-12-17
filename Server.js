@@ -89,7 +89,8 @@ reasoning_effort: 'low',
         body: JSON.stringify({
           model: 'openai/gpt-oss-120b',
           messages: req.body.messages,
-          max_tokens: 1000,
+          max_tokens: 2000,
+reasoning_effort: 'low',
           temperature: 0.7
         })
       });
