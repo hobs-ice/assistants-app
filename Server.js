@@ -69,7 +69,8 @@ const response = await fetch('https://api.anthropic.com/v1/messages', {
         },
         body: JSON.stringify({
           model: 'claude-sonnet-4-6',
-          max_tokens: 1000,
+          max_tokens: 2000,
+reasoning_effort: 'low',
           messages: req.body.messages
         })
       });
@@ -86,14 +87,14 @@ const response = await fetch('https://api.anthropic.com/v1/messages', {
           'Authorization': `Bearer ${GROQ_API_KEY}`
         },
         body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
+          model: 'openai/gpt-oss-120b',
           messages: req.body.messages,
           max_tokens: 1000,
           temperature: 0.7
         })
       });
       const data = await response.json();
-      logUsage('groq', 'llama-3.3-70b-versatile', data.usage?.prompt_tokens, data.usage?.completion_tokens);
+      logUsage('groq', 'openai/gpt-oss-120b', data.usage?.prompt_tokens, data.usage?.completion_tokens);
       if (!data.choices) {
   console.error('Erreur Groq:', JSON.stringify(data));
   return res.status(502).json({ error: data.error?.message || 'Erreur Groq' });
