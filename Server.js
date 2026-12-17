@@ -236,17 +236,26 @@ app.get('/api/hudoc', async (req, res) => {
   }
 });
 
-app.listen(3002, () => console.log('✅ Serveur Groq démarré sur port 3002'));
-
 app.get('/health-ia', async (req, res) => {
   try {
-    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${GROQ_API_KEY}` },
-      body: JSON.stringify({ model: GROQ_MODEL, messages: [{ role: 'user', content: 'ok' }], max_tokens: 5 })
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': process.env.ANTHROPIC_API_KEY,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify({
+        model: ANTHROPIC_MODEL,
+        max_tokens: 5,
+        messages: [{ role: 'user', content: 'ok' }],
+      }),
     });
-    const d = await r.json();
-    if (!d.choices) return res.status(503).json({ ok: false, error: d.error?.message });
+    const data = await r.json();
+    if (!data.content) throw new Error(data.error?.message || 'Erreur Anthropic');
     res.json({ ok: true });
-  } catch (e) { res.status(503).json({ ok: false }); }
+  } catch (e) {
+    console.error('health-ia:', e);
+    res.status(503).json({ ok: false, error: e.message });
+  }
 });
