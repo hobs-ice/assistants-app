@@ -94,7 +94,11 @@ const response = await fetch('https://api.anthropic.com/v1/messages', {
       });
       const data = await response.json();
       logUsage('groq', 'llama-3.3-70b-versatile', data.usage?.prompt_tokens, data.usage?.completion_tokens);
-      res.json({ content: [{ text: data.choices[0].message.content }] });
+      if (!data.choices) {
+  console.error('Erreur Groq:', JSON.stringify(data));
+  return res.status(502).json({ error: data.error?.message || 'Erreur Groq' });
+}
+res.json({ content: [{ text: data.choices[0].message.content }] });
     }
   } catch (err) {
     console.error(err);
