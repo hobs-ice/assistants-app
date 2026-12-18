@@ -296,8 +296,15 @@ function Assistant({ id, onBack, hasAccess, isPremium, trialExpired, iapProduct 
   if (id === 'vehicule') return <Vehicule onBack={onBack} />;
   if (id === 'justice') return <Justice onBack={onBack} />;
   if (id === 'voyage') return <Voyage onBack={onBack} />;
-  if (id === 'permis') return <Permis onBack={onBack} />;
+    if (id === 'permis') return <Permis onBack={onBack} />;
 
+  if (!a) {
+    return (
+      <div className="assistant">
+        <button className="back-btn" onClick={onBack}>← Retour</button>
+      </div>
+    );
+  }
 
   return (
     <div className="assistant">
@@ -428,6 +435,8 @@ const hasAccess = (id) => {
   if (profile?.is_premium) return true;
   return false;
 };
+
+ 
 
 return (
     <div className="app">
