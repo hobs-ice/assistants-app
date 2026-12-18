@@ -260,5 +260,92 @@ app.get('/health-ia', async (req, res) => {
   }
 });
 
+const crypto = require('crypto');
+
+function appleJwt() {
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: 'ES256', kid: process.env.APPLE_KEY_ID, typ: 'JWT' };
+  const payload = {
+    iss: process.env.APPLE_ISSUER_ID,
+    iat: now,
+    exp: now + 1200,
+    aud: 'appstoreconnect-v1',
+    bid: process.env.APPLE_BUNDLE_ID,
+  };
+  const data = `${b64(header)}.${b64(payload)}`;
+  const key = (process.env.APPLE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+  const sig = crypto.sign('sha256', Buffer.from(data), { key, dsaEncoding: 'ieee-p1363' });
+  return `${data}.${sig.toString('base64url')}`;
+}
+
+async function getAppleTransaction(transactionId) {
+  const token = appleJwt();
+  for (const host of ['api.storekit.itunes.apple.com', 'api.storekit-sandbox.itunes.apple.com']) {
+    const r = await fetch(
+      `https://${host}/inApps/v1/transactions/${encodeURIComponent(transactionId)}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (r.status === 404) continue;
+    if (!r.ok) throw new Error(`Apple a répondu ${r.status}`);
+    const { signedTransactionInfo } = await r.json();
+    return JSON.parse(Buffer.from(signedTransactionInfo.split('.')[1], 'base64url').toString());
+  }
+  return null;
+}
+
+app.post('/api/apple/verify', async (req, res) => {
+  try {
+    const SB = process.env.SUPABASE_URL;
+    const SERVICE = process.env.SUPABASE_SERVICE_KEY;
+    const userToken = (req.headers.authorization || '').replace('Bearer ', '');
+    const transactionId = String(req.body.transactionId || '');
+    if (!userToken || !transactionId) return res.status(400).json({ error: 'Requête invalide' });
+
+    const u = await fetch(`${SB}/auth/v1/user`, {
+      headers: { apikey: SERVICE, Authorization: `Bearer ${userToken}` },
+    });
+    if (!u.ok) return res.status(401).json({ error: 'Non connecté' });
+    const user = await u.json();
+
+    const tx = await getAppleTransaction(transactionId);
+    const valid =
+      tx &&
+      tx.bundleId === process.env.APPLE_BUNDLE_ID &&
+      tx.productId === 'com.macalfer.app.premium.monthly' &&
+      !tx.revocationDate &&
+      tx.expiresDate > Date.now();
+    if (!valid) return res.status(402).json({ ok: false, error: 'Abonnement non valide' });
+
+    const originalId = String(tx.originalTransactionId);
+    const headers = {
+      apikey: SERVICE,
+      Authorization: `Bearer ${SERVICE}`,
+      'Content-Type': 'application/json',
+    };
+
+    const check = await fetch(
+      `${SB}/rest/v1/profiles?apple_original_transaction_id=eq.${encodeURIComponent(originalId)}&select=id`,
+      { headers }
+    );
+    const rows = await check.json();
+    if (Array.isArray(rows) && rows.some(r => r.id !== user.id)) {
+      return res.status(409).json({ ok: false, error: 'Abonnement déjà associé à un autre compte' });
+    }
+
+    const up = await fetch(`${SB}/rest/v1/profiles?id=eq.${user.id}`, {
+      method: 'PATCH',
+      headers: { ...headers, Prefer: 'return=minimal' },
+      body: JSON.stringify({ is_premium: true, apple_original_transaction_id: originalId }),
+    });
+    if (!up.ok) throw new Error('Mise à jour du profil impossible');
+
+    res.json({ ok: true, expiresDate: tx.expiresDate });
+  } catch (e) {
+    console.error('apple/verify:', e);
+    res.status(502).json({ ok: false, error: e.message });
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Serveur démarré sur le port ${PORT}`));
