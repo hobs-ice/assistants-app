@@ -262,6 +262,18 @@ app.get('/health-ia', async (req, res) => {
 
 const crypto = require('crypto');
 
+function normalizeKey(raw) {
+  let k = (raw || '').trim().replace(/^["']|["']$/g, '').replace(/\\n/g, '\n');
+  if (!k.includes('\n')) {
+    const body = k
+      .replace('-----BEGIN PRIVATE KEY-----', '')
+      .replace('-----END PRIVATE KEY-----', '')
+      .replace(/\s+/g, '');
+    k = `-----BEGIN PRIVATE KEY-----\n${body.match(/.{1,64}/g).join('\n')}\n-----END PRIVATE KEY-----`;
+  }
+  return k;
+}
+
 function appleJwt() {
   const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
@@ -274,7 +286,7 @@ function appleJwt() {
     bid: process.env.APPLE_BUNDLE_ID,
   };
   const data = `${b64(header)}.${b64(payload)}`;
-  const key = (process.env.APPLE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+  const key = normalizeKey(process.env.APPLE_PRIVATE_KEY);
   const sig = crypto.sign('sha256', Buffer.from(data), { key, dsaEncoding: 'ieee-p1363' });
   return `${data}.${sig.toString('base64url')}`;
 }

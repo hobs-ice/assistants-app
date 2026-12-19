@@ -375,25 +375,32 @@ useEffect(() => {
   }
   
   const { data: { session } } = await supabase.auth.getSession();
-  if (session) {
-    const originalId = transaction.originalTransactionId || transaction.transactionId;
-    console.log('💰 Premium activé | originalTransactionId:', originalId);
-    
-    await supabase.from('profiles').update({ 
-      is_premium: true,
-      apple_original_transaction_id: originalId
-    }).eq('id', session.user.id);
-    
+let shouldFinish = true;
+if (session) {
+  try {
+    const r = await fetch('https://assistants-app-production.up.railway.app/api/apple/verify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ transactionId: transaction.transactionId }),
+    });
+    const result = await r.json();
+    console.log('💰 Vérification Apple:', r.status, result.ok ? 'premium activé' : result.error);
+    if (!r.ok && r.status !== 402 && r.status !== 409) shouldFinish = false;
     await loadProfile(session.user.id, session);
+  } catch (e) {
+    console.error('Vérification achat impossible:', e);
+    shouldFinish = false;
   }
-  await transaction.finish();
+  }
+if (shouldFinish) await transaction.finish();
 });
-
-
 
     store.initialize([window.CdvPurchase.Platform.APPLE_APPSTORE]);
   }
-}, []);
+}, []);  
 
 
 
