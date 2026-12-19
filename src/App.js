@@ -164,6 +164,10 @@ const [menuOuvert, setMenuOuvert] = useState(false);
   );
 }
 
+function AutoBack({ onBack }) {
+  useEffect(() => { onBack(); }, []);
+  return null;
+}
 
 function Assistant({ id, onBack, hasAccess, isPremium, trialExpired, iapProduct }) {
   const isIOS = Capacitor.getPlatform() === 'ios';
@@ -298,13 +302,7 @@ function Assistant({ id, onBack, hasAccess, isPremium, trialExpired, iapProduct 
   if (id === 'voyage') return <Voyage onBack={onBack} />;
     if (id === 'permis') return <Permis onBack={onBack} />;
 
-  if (!a) {
-    return (
-      <div className="assistant">
-        <button className="back-btn" onClick={onBack}>← Retour</button>
-      </div>
-    );
-  }
+    if (!a) return <AutoBack onBack={onBack} />;
 
   return (
     <div className="assistant">
