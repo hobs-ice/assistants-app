@@ -152,9 +152,9 @@ const rechercherAlimentUS = async () => {
   setAlimLoading(true);
   setAlimResult(null);
   try {
-    const API_KEY = 'Ght3P3Aks7oZuyvCEg0FIb5Koib46xA8WRiE7fVe';
-    const res = await fetch(
-      `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(searchAlim)}&api_key=${API_KEY}&pageSize=25&dataType=Foundation,SR%20Legacy`
+   
+        const res = await fetch(
+      `https://assistants-app-production.up.railway.app/api/usda?query=${encodeURIComponent(searchAlim)}`
     );
     const data = await res.json();
     if (data.foods && data.foods.length > 0) {
@@ -302,7 +302,9 @@ Valeurs pour 100 g :
 
 Question de l'utilisateur : ${questionProduit}
 
-Réponds de façon claire et concrète, en te basant sur les données ci-dessus. Maximum 200 mots. Si une donnée manque, dis-le plutôt que d'inventer.`
+Réponds de façon claire et concrète, en te basant sur les données ci-dessus. Maximum 200 mots. Si une donnée manque, dis-le plutôt que d'inventer.
+
+FORMAT DE RÉPONSE : texte simple, sans tableau, sans astérisques et sans aucun symbole Markdown (pas de **, pas de #, pas de |). Un titre court avec un emoji, puis une ligne par aliment sous la forme « 🥣 Flocons d'avoine, 40 g : 150 kcal ». Donne seulement les résultats finaux, sans détail de calcul (pas de « × 2 »). Termine par une ligne « Total : … kcal » puis 2 ou 3 phrases courtes d'explication. Phrases courtes, lisibles sur un écran de téléphone.`
         }]
       })
     });
