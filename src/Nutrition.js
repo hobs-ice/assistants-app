@@ -154,11 +154,22 @@ const rechercherAlimentUS = async () => {
   try {
     const API_KEY = 'Ght3P3Aks7oZuyvCEg0FIb5Koib46xA8WRiE7fVe';
     const res = await fetch(
-      `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(searchAlim)}&api_key=${API_KEY}&pageSize=1&dataType=Foundation,SR%20Legacy`
+      `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(searchAlim)}&api_key=${API_KEY}&pageSize=25&dataType=Foundation,SR%20Legacy`
     );
     const data = await res.json();
     if (data.foods && data.foods.length > 0) {
-      const food = data.foods[0];
+            const q = searchAlim.trim().toLowerCase();
+      const score = (f) => {
+        const d = (f.description || '').toLowerCase();
+        const first = d.split(',')[0].trim();
+        let s = 0;
+        if (first === q || first === q + 's' || first === q + 'es') s += 100;
+        else if (first.startsWith(q)) s += 50;
+        if (d.includes('raw')) s += 20;
+        s -= d.length / 10;
+        return s;
+      };
+            const food = [...data.foods].sort((a, b) => score(b) - score(a))[0];
       const getNutrient = (id) => {
         const n = food.foodNutrients?.find(n => n.nutrientId === id);
         return n ? n.value : null;
@@ -178,7 +189,8 @@ const rechercherAlimentUS = async () => {
     } else {
       setAlimResult('notfound');
     }
-  } catch {
+    } catch (e) {
+    console.error('USDA:', e);
     setAlimResult('unavailable');
   }
   setAlimLoading(false);
