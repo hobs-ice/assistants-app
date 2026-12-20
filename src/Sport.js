@@ -121,9 +121,9 @@ Sois précis et complet. Maximum 300 mots.`
     } catch (error) {
       console.error('Erreur:', error);
       if (searchType === 'equipe') {
-        setEquipeResult({ nom: searchQuery, palmares: 'Erreur — vérifiez que le serveur tourne' });
+        setEquipeResult({ nom: searchQuery, palmares: '⚠️ Service temporairement indisponible. Réessayez dans un instant.' });
       } else {
-        setSportifResult({ nom: searchQuery, palmares: 'Erreur — vérifiez que le serveur tourne' });
+        setSportifResult({ nom: searchQuery, palmares: '⚠️ Service temporairement indisponible. Réessayez dans un instant.' });
       }
     }
     setSearchLoading(false);
@@ -165,7 +165,7 @@ Sois enthousiaste et motivant ! Maximum 300 mots.`
       const data = await response.json();
       setSportifResult2(data.content[0].text);
     } catch {
-      setSportifResult2('Erreur — vérifiez que le serveur tourne');
+      setSportifResult2('⚠️ Service temporairement indisponible. Réessayez dans un instant.');
     }
     setSportifLoading(false);
   };

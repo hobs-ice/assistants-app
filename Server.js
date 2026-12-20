@@ -363,9 +363,15 @@ app.get('/api/usda', async (req, res) => {
   try {
     const query = String(req.query.query || '').slice(0, 100);
     if (!query) return res.status(400).json({ error: 'Requête vide' });
-    const r = await fetch(
-      `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(query)}&api_key=${process.env.USDA_API_KEY}&pageSize=25&dataType=Foundation,SR%20Legacy`
-    );
+        const key = (process.env.USDA_API_KEY || '').trim();
+    if (!key) return res.status(500).json({ error: 'USDA_API_KEY manquante' });
+    const params = new URLSearchParams({
+      query,
+      api_key: key,
+      pageSize: '25',
+      dataType: 'Foundation,SR Legacy',
+    });
+    const r = await fetch(`https://api.nal.usda.gov/fdc/v1/foods/search?${params}`);
     const data = await r.json();
     res.status(r.status).json(data);
   } catch (e) {

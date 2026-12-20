@@ -108,6 +108,7 @@ if (ville.trim()) {
   const [competences, setCompetences] = useState('');
   const [lettreGeneree, setLettreGeneree] = useState('');
   const [lettreLoading, setLettreLoading] = useState(false);
+  const [numeroOffre, setNumeroOffre] = useState('');
 
   // CV
   const [cvNom, setCvNom] = useState('');
@@ -151,6 +152,7 @@ const cvRef = useRef(null);
 Candidat : ${nomPrenom}
 Compétences : ${competences}
 Offre d'emploi : ${offreTexte}
+${numeroOffre.trim() ? `Référence de l'offre : ${numeroOffre.trim()}` : ''}
 
 La lettre doit être :
 - Professionnelle et personnalisée
@@ -160,7 +162,7 @@ La lettre doit être :
 - Sans formules génériques
 
 RÈGLES STRICTES :
-- Commence par "Madame, Monsieur,"
+- ${numeroOffre.trim() ? `Commence par la ligne « Objet : Candidature à l'offre n° ${numeroOffre.trim()} », puis une ligne vide, puis « Madame, Monsieur, »` : 'Commence par "Madame, Monsieur,"'}
 - Date du jour : ${new Date().toLocaleDateString('fr-FR')}
 - N'utilise JAMAIS de crochets []
 - Termine directement par mon nom : ${nomPrenom}
@@ -171,7 +173,7 @@ RÈGLES STRICTES :
     const data = await response.json();
     setLettreGeneree(data.content[0].text);
   } catch {
-    setLettreGeneree('Erreur — vérifiez que le serveur tourne sur port 3002');
+    setLettreGeneree('⚠️ Service temporairement indisponible. Réessayez dans un instant.');
   }
   setLettreLoading(false);
 };
@@ -212,7 +214,7 @@ Sois précis avec des chiffres réels du marché français 2024-2025.`
     const data = await response.json();
     setSalaireResult(data.content[0].text);
   } catch {
-    setSalaireResult('Erreur — vérifiez que le serveur tourne sur port 3002');
+    setSalaireResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.');
   }
   setSalaireLoading(false);
 };
@@ -261,7 +263,7 @@ Format exact :
     setSimulateurReponses({});
     setSimulateurFeedback({});
   } catch {
-    alert('Erreur — vérifiez que le serveur tourne');
+    alert('Service temporairement indisponible. Réessayez dans un instant.');
   }
   setSimulateurLoading(false);
 };
@@ -298,7 +300,7 @@ Sois bienveillant mais honnête. Maximum 150 mots.`
       setSimulateurEtape(simulateurQuestions.length);
     }
   } catch {
-    alert('Erreur évaluation');
+    alert('Évaluation impossible pour le moment. Réessayez dans un instant.');
   }
   setSimulateurLoading(false);
 };
@@ -340,7 +342,7 @@ Lance la négociation en proposant le salaire initial.`
     setNegoMessages([{ role: 'assistant', content: data.content[0].text }]);
     setNegoActif(true);
   } catch {
-    alert('Erreur — vérifiez que le serveur tourne');
+    alert('Service temporairement indisponible. Réessayez dans un instant.');
   }
   setNegoLoading(false);
 };
@@ -372,7 +374,7 @@ Continue la négociation en tant que recruteur. Réponds en 2-3 phrases.`
     const data = await response.json();
     setNegoMessages(prev => [...prev, { role: 'assistant', content: data.content[0].text }]);
   } catch {
-    alert('Erreur');
+    alert('Une erreur est survenue. Réessayez dans un instant.');
   }
   setNegoLoading(false);
 };
@@ -572,6 +574,7 @@ Continue la négociation en tant que recruteur. Réponds en 2-3 phrases.`
           <div style={styles.card}>
             <div style={styles.cardTitle}>✉️ Générateur de lettre 🤖</div>
             <input style={styles.input} placeholder="Votre nom et prénom" value={nomPrenom} onChange={e => setNomPrenom(e.target.value)} />
+            <input style={styles.input} placeholder="Numéro ou référence de l'offre (facultatif)" value={numeroOffre} onChange={e => setNumeroOffre(e.target.value)} />
             <textarea style={{ ...styles.input, height: 80, resize: 'vertical' }}
               placeholder="Vos compétences clés (ex: 5 ans en développement React, management d'équipe...)"
               value={competences} onChange={e => setCompetences(e.target.value)} />

@@ -113,7 +113,7 @@ Maximum 400 mots.`
       });
       const data = await response.json();
       setAvocatResult(data.content[0].text);
-    } catch { setAvocatResult('Erreur — vérifiez que le serveur tourne'); }
+    } catch { setAvocatResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.'); }
     setAvocatLoading(false);
   };
 
@@ -167,7 +167,7 @@ Maximum 350 mots.`
       });
       const groqData = await groqRes.json();
       setDroitResult(groqData.content[0].text);
-    } catch { setDroitResult('Erreur — vérifiez que le serveur tourne'); }
+    } catch { setDroitResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.'); }
     setDroitLoading(false);
   };
 
@@ -212,7 +212,7 @@ Maximum 400 mots.`
     });
     const groqData = await groqRes.json();
     setInterResult(groqData.content[0].text);
-  } catch { setInterResult('Erreur — vérifiez que le serveur tourne'); }
+  } catch { setInterResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.'); }
   setInterLoading(false);
 };
 
@@ -248,7 +248,7 @@ Maximum 350 mots.`
     });
     const groqData = await groqRes.json();
     setJurisResult(groqData.content[0].text);
-  } catch { setJurisResult('Erreur — vérifiez que le serveur tourne'); }
+  } catch { setJurisResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.'); }
   setJurisLoading(false);
 };
 
@@ -313,7 +313,7 @@ RÈGLES STRICTES :
       });
       const data = await response.json();
       setCourrierResult(data.content[0].text);
-    } catch { setCourrierResult('Erreur — vérifiez que le serveur tourne'); }
+    } catch { setCourrierResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.'); }
     setCourrierLoading(false);
   };
 

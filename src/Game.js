@@ -114,7 +114,7 @@ Sois précis, enthousiaste et donne des conseils pratiques. Maximum 300 mots.`
       });
       const data = await response.json();
       setIaResult(data.content[0].text);
-    } catch { setIaResult('Erreur — vérifiez que le serveur tourne'); }
+    } catch { setIaResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.'); }
     setIaLoading(false);
   };
 

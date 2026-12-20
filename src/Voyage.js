@@ -75,7 +75,7 @@ Sois précis et à jour avec les informations 2024-2025.`
     const data = await response.json();
     setVisaResult(data.content[0].text);
   } catch {
-    setVisaResult('Erreur — vérifiez que le serveur tourne');
+    setVisaResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.');
   }
   setVisaLoading(false);
 };
@@ -124,7 +124,7 @@ Termine avec un conseil personnalisé selon le profil.`
       const data = await response.json();
       setResult(data.content[0].text);
     } catch {
-      setResult('Erreur — vérifiez que le serveur tourne');
+      setResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.');
     }
     setLoading(false);
   };

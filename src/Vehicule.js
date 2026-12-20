@@ -79,7 +79,7 @@ Sois passionné, précis et détaillé. Maximum 400 mots.`
       });
       const data = await response.json();
       setF1Result(data.content[0].text);
-    } catch { setF1Result('Erreur — vérifiez que le serveur tourne'); }
+    } catch { setF1Result('⚠️ Service temporairement indisponible. Réessayez dans un instant.'); }
     setF1Loading2(false);
   };
 
@@ -114,7 +114,7 @@ Sois clair, pratique et honnête. Maximum 300 mots.`
       });
       const data = await response.json();
       setPanneResult(data.content[0].text);
-    } catch { setPanneResult('Erreur — vérifiez que le serveur tourne'); }
+    } catch { setPanneResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.'); }
     setPanneLoading(false);
   };
 

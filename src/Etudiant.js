@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Reponse from './Reponse';
 
 export default function Etudiant({ onBack }) {
   const [section, setSection] = useState('fiches');
@@ -90,7 +91,7 @@ Sois clair, concis et pédagogique. Maximum 500 mots.`
       const data = await response.json();
       setFicheResult(data.content[0].text);
     } catch {
-      setFicheResult('Erreur — vérifiez que le serveur tourne sur port 3001');
+      setFicheResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.');
     }
     setFicheLoading(false);
   };
@@ -155,7 +156,7 @@ IMPORTANT : rappelle toujours qu'un professionnel peut aider si la situation est
     const data = await response.json();
     setBienetreResult(data.content[0].text);
   } catch {
-    setBienetreResult('Erreur — vérifiez que le serveur tourne');
+    setBienetreResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.');
   }
   setBienetreLoading(false);
 };
@@ -208,8 +209,8 @@ IMPORTANT : rappelle toujours qu'un professionnel peut aider si la situation est
           {ficheResult && (
             <div style={styles.card}>
               <div style={styles.cardTitle}>📋 Votre fiche de révision</div>
-              <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {ficheResult}
+              <div style={{ ...styles.infoBox, fontSize: 14, lineHeight: 1.8, color: '#333' }}>
+                <Reponse texte={ficheResult} />
               </div>
               <button
                 onClick={() => navigator.clipboard.writeText(ficheResult).then(() => alert('Fiche copiée !'))}
@@ -466,8 +467,8 @@ IMPORTANT : rappelle toujours qu'un professionnel peut aider si la situation est
     {bienetreResult && (
       <div style={styles.card}>
         <div style={styles.cardTitle}>💙 Conseils personnalisés</div>
-        <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-          {bienetreResult}
+        <div style={{ ...styles.infoBox, fontSize: 14, lineHeight: 1.8, color: '#333' }}>
+          <Reponse texte={bienetreResult} />
         </div>
       </div>
     )}

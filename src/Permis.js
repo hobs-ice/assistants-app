@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-
+import Reponse from './Reponse';
 
 
 const SERVER = 'https://assistants-app-production.up.railway.app';
@@ -14,7 +14,7 @@ const styles = {
   searchBtn: { width: '100%', background: 'linear-gradient(135deg, #2196f3, #1565c0)', border: 'none', borderRadius: 10, padding: '13px', color: 'white', fontWeight: 700, fontSize: 15, cursor: 'pointer', marginBottom: 10 },
   navBtn: { padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.15)', background: 'transparent', color: 'rgba(255,255,255,0.6)', cursor: 'pointer', fontSize: 11, fontWeight: 600 },
   navBtnActive: { background: '#2196f3', color: 'white', border: '1px solid #2196f3' },
-  result: { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 16, color: 'rgba(255,255,255,0.85)', fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap' },
+  result: { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 16, color: 'rgba(255,255,255,0.85)', fontSize: 14, lineHeight: 1.7 },
   backBtn: { background: 'none', border: 'none', color: 'rgba(255,255,255,0.6)', cursor: 'pointer', fontSize: 14, marginBottom: 16, padding: 0 },
   select: { width: '100%', background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 10, padding: '12px 14px', color: 'white', fontSize: 14, outline: 'none', marginBottom: 10, boxSizing: 'border-box' },
 };
@@ -78,7 +78,7 @@ Donne des conseils pratiques adaptés aux règles de ${pays}.`
       const data = await response.json();
       setResult(data.content[0].text);
     } catch {
-      setResult('Erreur — vérifiez que le serveur tourne');
+      setResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.');
     }
     setLoading(false);
   };
@@ -252,9 +252,9 @@ const verifierReponse = (reponse) => {
               {loading ? '⏳ Réponse en cours...' : '💡 Obtenir des conseils'}
             </button>
           </div>
-          {result && <div style={styles.card}><div style={styles.result}>{result}</div></div>}
+          {result && <div style={styles.card}><div style={styles.result}><Reponse texte={result} /></div></div>}
 
-          {typeResult && <div style={styles.card}><div style={styles.result}>{typeResult}</div></div>}
+          {typeResult && <div style={styles.card}><div style={styles.result}><Reponse texte={typeResult} /></div></div>}
 
         </div>
       )}
@@ -301,7 +301,7 @@ Donne des astuces pratiques, les erreurs à éviter et les points clés pour l'e
   {manoeuvreLoading ? '⏳ Chargement...' : '🔄 Voir le guide'}
 </button>
 </div>
-{manoeuvreResult && <div style={styles.card}><div style={styles.result}>{manoeuvreResult}</div></div>}
+{manoeuvreResult && <div style={styles.card}><div style={styles.result}><Reponse texte={manoeuvreResult} /></div></div>}
 </div>
 
       )}
@@ -323,15 +323,9 @@ Donne des astuces pratiques, les erreurs à éviter et les points clés pour l'e
               onClick={() => askIA(`Je cherche une auto-école pour le permis ${typePermis} à ${ville}.\n\nDonne-moi :\n1. Les critères pour choisir une bonne auto-école\n2. Les questions à poser avant de s'inscrire\n3. Le prix moyen du permis ${typePermis} en France\n4. Les labels de qualité à rechercher (qualité auto-école, etc.)\n5. Les alternatives en ligne (permis accéléré, code en ligne...)`)}>
               {loading ? '⏳ Recherche...' : '🏫 Obtenir des conseils'}
             </button>
-            <div style={{ marginTop: 12 }}>
-              <a href={`https://www.google.com/maps/search/auto-école+${encodeURIComponent(ville || 'Paris')}`}
-                target="_blank" rel="noreferrer"
-                style={{ ...styles.searchBtn, textDecoration: 'none', textAlign: 'center', display: 'block', background: 'linear-gradient(135deg, #4285f4, #1a73e8)' }}>
-                🗺️ Voir sur Google Maps
-              </a>
-            </div>
+            
           </div>
-          {result && <div style={styles.card}><div style={styles.result}>{result}</div></div>}
+          {result && <div style={styles.card}><div style={styles.result}><Reponse texte={result} /></div></div>}
         </div>
       )}
 
@@ -383,7 +377,7 @@ Explique-moi tout sur le permis ${typePermis} en France :
   {typeLoading ? '⏳ Chargement...' : '📋 En savoir plus'}
 </button>
 </div>
-{typeResult && <div style={styles.card}><div style={styles.result}>{typeResult}</div></div>}
+{typeResult && <div style={styles.card}><div style={styles.result}><Reponse texte={typeResult} /></div></div>}
 </div>
 )}
 

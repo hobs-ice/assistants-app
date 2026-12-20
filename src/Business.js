@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import Reponse from './Reponse';
 
 
 export default function Business({ onBack }) {
@@ -205,7 +206,7 @@ Sois concret, chiffré quand possible. Maximum 600 mots.`
       });
       const data = await response.json();
       setBpResult(data.content[0].text);
-    } catch { setBpResult('Erreur — vérifiez que le serveur tourne'); }
+    } catch { setBpResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.'); }
     setBpLoading(false);
   };
 
@@ -248,7 +249,7 @@ Maximum 300 mots.`
       });
       const data = await response.json();
       setJuridiqueResult(data.content[0].text);
-    } catch { setJuridiqueResult('Erreur — vérifiez que le serveur tourne'); }
+    } catch { setJuridiqueResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.'); }
     setJuridiqueLoading(false);
   };
 
@@ -285,7 +286,7 @@ Sois créatif, percutant et adapté au marché français.`
       });
       const data = await response.json();
       setMarketingResult(data.content[0].text);
-    } catch { setMarketingResult('Erreur — vérifiez que le serveur tourne'); }
+    } catch { setMarketingResult('⚠️ Service temporairement indisponible. Réessayez dans un instant.'); }
     setMarketingLoading(false);
   };
 
@@ -592,7 +593,7 @@ Sois créatif, percutant et adapté au marché français.`
           {bpResult && (
             <div style={styles.card}>
               <div style={styles.cardTitle}>📋 Votre Business Plan</div>
-              <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
+              <div style={{ ...styles.infoBox, fontSize: 14, lineHeight: 1.8, color: '#333' }}>
                 <div style={{ color: '#333', fontSize: 13, lineHeight: 1.7 }}>
   <ReactMarkdown remarkPlugins={[remarkGfm]}>{bpResult}</ReactMarkdown>
 </div>
@@ -679,8 +680,8 @@ Sois créatif, percutant et adapté au marché français.`
           {juridiqueResult && (
             <div style={styles.card}>
               <div style={styles.cardTitle}>⚖️ Conseil juridique</div>
-              <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {juridiqueResult}
+              <div style={{ ...styles.infoBox, fontSize: 14, lineHeight: 1.8, color: '#333' }}>
+                <Reponse texte={juridiqueResult} />
               </div>
               <div style={{ marginTop: 12, background: 'rgba(243,156,18,0.1)', border: '1px solid rgba(243,156,18,0.3)', borderRadius: 10, padding: 12 }}>
                 <p style={{ color: '#f39c12', fontSize: 12, margin: 0 }}>
@@ -722,8 +723,8 @@ Sois créatif, percutant et adapté au marché français.`
           {marketingResult && (
             <div style={styles.card}>
               <div style={styles.cardTitle}>📣 Contenu marketing</div>
-              <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {marketingResult}
+              <div style={{ ...styles.infoBox, fontSize: 14, lineHeight: 1.8, color: '#333' }}>
+                <Reponse texte={marketingResult} />
               </div>
               <button onClick={() => navigator.clipboard.writeText(marketingResult).then(() => alert('Copié !'))}
                 style={{ ...styles.searchBtn, marginTop: 12, background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
