@@ -123,6 +123,20 @@ Sois clair, concis et pédagogique. Maximum 500 mots.`
   if (!bienetreInput.trim()) return;
   setBienetreLoading(true);
   setBienetreResult('');
+    const texteNormalise = bienetreInput.toLowerCase().replace(/[’‘]/g, "'").normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const motsCrise = /suicid|me tuer|me pendre|veux mourir|envie de mourir|vouloir mourir|plus envie de vivre|plus vivre|envie d'en finir|veux en finir|vais en finir|en finir avec (la vie|tout|moi)|mettre fin a (mes jours|ma vie)|me faire du mal|automutil|scarifi|disparaitre pour toujours/;
+  if (motsCrise.test(texteNormalise)) {
+    setBienetreResult(`💙 Merci de me l'avoir dit, ce n'est pas facile à écrire. Ce que tu ressens compte, et tu n'as pas à traverser ça seul(e).
+
+**Parle maintenant à quelqu'un :**
+
+- 📞 [Appeler le 3114](tel:3114) : numéro national de prévention du suicide, gratuit, 24 h/24 et 7 j/7, avec des professionnels à l'écoute.
+- 🚨 Si tu es en danger immédiat : [appelle le 15](tel:15) ou [le 112](tel:112).
+
+Tu peux aussi en parler à une personne de confiance : un proche, un ami, le service de santé de ton université. Je ne suis pas un professionnel, mais eux le sont, et ils sont là pour toi.`);
+    setBienetreLoading(false);
+    return;
+  }
   try {
     const categories = {
       stress: 'gestion du stress et de l\'anxiété chez les étudiants',
@@ -149,7 +163,7 @@ Réponds avec :
 4. 🆘 Ressources professionnelles si nécessaire
 
 Sois bienveillant, pratique et encourageant. Maximum 300 mots.
-IMPORTANT : rappelle toujours qu'un professionnel peut aider si la situation est difficile.`
+IMPORTANT : rappelle toujours qu'un professionnel peut aider si la situation est difficile.SÉCURITÉ : si la personne évoque l'envie de mourir, de se faire du mal ou une détresse grave, ne donne aucun plan d'action : exprime ton soutien et invite-la à appeler immédiatement le 3114 (numéro national de prévention du suicide, gratuit, 24 h/24), ou le 112 en cas de danger immédiat.`
         }]
       })
     });

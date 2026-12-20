@@ -1,3 +1,4 @@
+import Reponse from './Reponse';
 import React, { useState } from 'react';
 
 const SERVER = 'https://assistants-app-production.up.railway.app';
@@ -32,6 +33,7 @@ export default function Justice({ onBack }) {
   const [courrierSituation, setCourrierSituation] = useState('');
   const [courrierResult, setCourrierResult] = useState('');
   const [courrierLoading, setCourrierLoading] = useState(false);
+  const [courrierVille, setCourrierVille] = useState('');
   const [expediteur, setExpediteur] = useState('');
   const [destinataire, setDestinataire] = useState('');
   const [expediteurEmail, setExpediteurEmail] = useState('');
@@ -276,6 +278,7 @@ Expéditeur : ${expediteur || '[Prénom Nom]'}
 Email : ${expediteurEmail || ''}
 Téléphone : ${expediteurTel || ''}
 Destinataire : ${destinataire || '[Nom destinataire]'}
+Lieu et date à mettre en en-tête, exactement : ${courrierVille.trim() || '[Ville]'}, le ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
 Situation : "${courrierSituation}"
 
 Rédige un courrier juridique SANS markdown, SANS astérisques, SANS gras.
@@ -457,7 +460,7 @@ const verifierQuizDroit = (reponse) => {
             <div style={styles.card}>
               <div style={styles.cardTitle}>⚖️ Avis juridique</div>
               <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {avocatResult}
+                <Reponse texte={avocatResult} />
               </div>
               <button onClick={() => navigator.clipboard.writeText(avocatResult).then(() => alert('Copié !'))}
                 style={{ ...styles.searchBtn, marginTop: 12, background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
@@ -505,7 +508,7 @@ const verifierQuizDroit = (reponse) => {
             <div style={styles.card}>
               <div style={styles.cardTitle}>⚖️ Explication juridique</div>
               <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {droitResult}
+                <Reponse texte={droitResult} />
               </div>
               <button onClick={() => navigator.clipboard.writeText(droitResult).then(() => alert('Copié !'))}
                 style={{ ...styles.searchBtn, marginTop: 12, background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
@@ -553,7 +556,7 @@ const verifierQuizDroit = (reponse) => {
             <div style={styles.card}>
               <div style={styles.cardTitle}>🌍 Analyse internationale</div>
               <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {interResult}
+                <Reponse texte={interResult} />
               </div>
               <button onClick={() => navigator.clipboard.writeText(interResult).then(() => alert('Copié !'))}
                 style={{ ...styles.searchBtn, marginTop: 12, background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
@@ -615,7 +618,7 @@ const verifierQuizDroit = (reponse) => {
             <div style={styles.card}>
               <div style={styles.cardTitle}>⚖️ Analyse jurisprudentielle</div>
               <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {jurisResult}
+                <Reponse texte={jurisResult} />
               </div>
               <button onClick={() => navigator.clipboard.writeText(jurisResult).then(() => alert('Copié !'))}
                 style={{ ...styles.searchBtn, marginTop: 12, background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
@@ -669,6 +672,10 @@ const verifierQuizDroit = (reponse) => {
   placeholder="Nom / société destinataire"
   value={destinataire}
   onChange={e => setDestinataire(e.target.value)} />
+              <input style={styles.input}
+              placeholder="Votre ville (optionnel)"
+              value={courrierVille}
+              onChange={e => setCourrierVille(e.target.value)} />
             <textarea style={{ ...styles.input, height: 120, resize: 'vertical' }}
               placeholder="Décrivez votre situation en détail..."
               value={courrierSituation}

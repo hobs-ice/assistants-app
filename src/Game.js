@@ -1,3 +1,4 @@
+import Reponse from './Reponse';
 import React, { useState, useEffect } from 'react';
 
 const SERVER = 'https://assistants-app-production.up.railway.app';
@@ -445,7 +446,7 @@ const verifierQuizReponse = (reponse) => {
             <div style={styles.card}>
               <div style={styles.cardTitle}>🤖 Réponse Expert Gaming</div>
               <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {iaResult}
+                <Reponse texte={iaResult} />
               </div>
             </div>
           )}

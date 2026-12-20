@@ -1,3 +1,4 @@
+import Reponse from './Reponse';
 import React, { useState } from 'react';
 
 
@@ -303,11 +304,7 @@ const verifierQuizSport = (reponse) => {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <a href={`https://www.flashscore.fr/#/recherche/${encodeURIComponent(searchQuery)}`}
-                target="_blank" rel="noreferrer"
-                style={{ ...styles.searchBtn, textDecoration: 'none', textAlign: 'center', background: 'linear-gradient(135deg, #e74c3c, #c0392b)' }}>
-                🔴 Résultats sur Flashscore
-              </a>
+             
               <a href={`https://www.google.com/search?q=${encodeURIComponent(searchQuery)}+résultats+matchs`}
                 target="_blank" rel="noreferrer"
                 style={{ ...styles.searchBtn, textDecoration: 'none', textAlign: 'center', background: 'linear-gradient(135deg, #4285f4, #1a4fd6)' }}>
@@ -348,7 +345,7 @@ const verifierQuizSport = (reponse) => {
             <div style={styles.card}>
               <div style={styles.cardTitle}>🏟️ {equipeResult.nom}</div>
               <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {equipeResult.palmares}
+                <Reponse texte={equipeResult.palmares} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
                 <a href={`https://www.transfermarkt.fr/schnellsuche/ergebnis/schnellsuche?query=${encodeURIComponent(equipeResult.nom)}`}
@@ -370,7 +367,7 @@ const verifierQuizSport = (reponse) => {
             <div style={styles.card}>
               <div style={styles.cardTitle}>👤 {sportifResult.nom}</div>
               <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {sportifResult.palmares}
+                <Reponse texte={sportifResult.palmares} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
                 <a href={`https://fr.wikipedia.org/wiki/${encodeURIComponent(sportifResult.nom.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('_'))}`}
@@ -432,7 +429,7 @@ const verifierQuizSport = (reponse) => {
             <div style={styles.card}>
               <div style={styles.cardTitle}>🏆 Ton sport idéal</div>
               <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {sportifResult2}
+                <Reponse texte={sportifResult2} />
               </div>
             </div>
           )}
