@@ -99,4 +99,12 @@ body {
 .home .header {
   padding-right: max(16px, env(safe-area-inset-right));
   padding-left: max(16px, env(safe-area-inset-left));
+
 }
+
+
+.reponse-md { overflow-wrap: anywhere; word-break: break-word; }
+.reponse-md table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.reponse-md strong { color: inherit; }
+.reponse-md th, .reponse-md td { border: 1px solid rgba(128,128,128,0.35); padding: 6px 8px; }
+.reponse-md th { background: rgba(128,128,128,0.15); }

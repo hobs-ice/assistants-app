@@ -102,9 +102,19 @@ async function callGroq(messages) {
   throw new Error(lastError || 'Tous les modèles Groq ont échoué');
 }
 
+const FORMAT_RULE = `RÈGLES DE FORMAT : écris en Markdown simple (titres ##, gras **, listes à puces avec "-"). N'utilise JAMAIS de tableau (pas de caractère |), jamais de HTML (<br>, <ul>, <li>), et ne mentionne jamais le nom de l'application dans tes titres. Si on te demande explicitement un autre format (par exemple du JSON), respecte-le.`;
+
+function withFormatRule(messages) {
+  const msgs = messages.map(m => ({ ...m }));
+  const i = msgs.findIndex(m => m.role === 'system' && typeof m.content === 'string');
+  if (i >= 0) msgs[i].content += '\n\n' + FORMAT_RULE;
+  else msgs.unshift({ role: 'system', content: FORMAT_RULE });
+  return msgs;
+}
+
 app.post('/api/claude', async (req, res) => {
   try {
-    const messages = req.body.messages || [];
+    const messages = withFormatRule(req.body.messages || []);
     const hasImage = messages.some(
       m =>
         Array.isArray(m.content) &&

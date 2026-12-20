@@ -152,49 +152,54 @@ const rechercherAlimentUS = async () => {
   setAlimLoading(true);
   setAlimResult(null);
   try {
-   
-        const res = await fetch(
-      `https://assistants-app-production.up.railway.app/api/usda?query=${encodeURIComponent(searchAlim)}`
-    );
+    const res = await fetch('https://assistants-app-production.up.railway.app/api/claude', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          {
+            role: 'system',
+            content: 'Tu es un expert en nutrition. Tu réponds UNIQUEMENT par un objet JSON valide, sans texte autour, sans balises.'
+          },
+          {
+            role: 'user',
+            content: `Aliment : "${searchAlim.trim().slice(0, 80)}".
+Donne les valeurs nutritionnelles moyennes pour 100 g de cet aliment tel qu'on le consomme (cru si c'est un fruit ou un légume).
+Format exact : {"nom":"nom en français","kcal":0,"proteines":0,"glucides":0,"lipides":0,"fibres":0,"sel":0}
+Les valeurs en nombres (g pour tout sauf kcal, sel en g). Si ce n'est pas un aliment ou si tu ne le connais pas : {"inconnu":true}`
+          }
+        ]
+      })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    if (data.foods && data.foods.length > 0) {
-            const q = searchAlim.trim().toLowerCase();
-      const score = (f) => {
-        const d = (f.description || '').toLowerCase();
-        const first = d.split(',')[0].trim();
-        let s = 0;
-        if (first === q || first === q + 's' || first === q + 'es') s += 100;
-        else if (first.startsWith(q)) s += 50;
-        if (d.includes('raw')) s += 20;
-        s -= d.length / 10;
-        return s;
-      };
-            const food = [...data.foods].sort((a, b) => score(b) - score(a))[0];
-      const getNutrient = (id) => {
-        const n = food.foodNutrients?.find(n => n.nutrientId === id);
-        return n ? n.value : null;
-      };
+    const texte = data?.content?.[0]?.text || '';
+    const m = texte.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('Réponse illisible');
+    const j = JSON.parse(m[0]);
+    if (j.inconnu) {
+      setAlimResult('notfound');
+    } else {
       setAlimResult({
-        product_name: food.description,
-        brands: 'USDA FoodData',
+        product_name: j.nom || searchAlim,
+        brands: 'Estimation IA',
         nutriments: {
-          'energy-kcal_100g': getNutrient(1008),
-          'proteins_100g': getNutrient(1003),
-          'carbohydrates_100g': getNutrient(1005),
-          'fat_100g': getNutrient(1004),
-          'fiber_100g': getNutrient(1079),
-          'salt_100g': getNutrient(1093),
+          'energy-kcal_100g': j.kcal ?? null,
+          'proteins_100g': j.proteines ?? null,
+          'carbohydrates_100g': j.glucides ?? null,
+          'fat_100g': j.lipides ?? null,
+          'fiber_100g': j.fibres ?? null,
+          'salt_100g': j.sel ?? null,
         }
       });
-    } else {
-      setAlimResult('notfound');
     }
-    } catch (e) {
-    console.error('USDA:', e);
+  } catch (e) {
+    console.error('Aliment IA:', e);
     setAlimResult('unavailable');
   }
   setAlimLoading(false);
 };
+
 
 const categoriesParObjectif = {
   perte_poids: ['Vegetarian', 'Vegan', 'Side'],
@@ -429,7 +434,7 @@ FORMAT DE RÉPONSE : texte simple, sans tableau, sans astérisques et sans aucun
     <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
       {[
         
-        { id: 'us', label: '🇺🇸 Aliments US', desc: 'USDA FoodData' },
+        { id: 'us', label: '🍎 Aliments', desc: 'Valeurs nutritionnelles' },
         { id: 'scanner', label: '📱 Scanner', desc: 'Code barre' },
       ].map(o => (
         <button key={o.id} onClick={() => { setSourceAlim(o.id); setAlimResult(null); setSearchAlim(''); }}
@@ -444,10 +449,10 @@ FORMAT DE RÉPONSE : texte simple, sans tableau, sans astérisques et sans aucun
     {/* RECHERCHE US */}
     {sourceAlim === 'us' && (
       <div style={styles.card}>
-        <div style={styles.cardTitle}>🇺🇸 Recherche USDA FoodData</div>
+        <div style={styles.cardTitle}>🔍 Recherche d'aliment</div>
         <input
           style={styles.input}
-          placeholder="Ex: banana, chicken, brown rice, apple..."
+          placeholder="Ex: banane, poulet, riz, pomme..."
           value={searchAlim}
           onChange={e => setSearchAlim(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && rechercherAlimentUS()}
@@ -456,7 +461,7 @@ FORMAT DE RÉPONSE : texte simple, sans tableau, sans astérisques et sans aucun
           {alimLoading ? '⏳ Recherche...' : 'Rechercher 🔍'}
         </button>
         <div style={{ marginTop: 8, fontSize: 11, color: 'rgba(255,255,255,0.3)', textAlign: 'center' }}>
-          Source : USDA FoodData — base nutritionnelle officielle américaine
+          Valeurs moyennes pour 100 g, estimées par IA. À titre indicatif.
         </div>
       </div>
     )}

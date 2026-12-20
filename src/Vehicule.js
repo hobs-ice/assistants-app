@@ -1,3 +1,4 @@
+import Reponse from './Reponse';
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 
@@ -306,7 +307,7 @@ setPieceNom(nom);
             <div style={styles.card}>
               <div style={styles.cardTitle}>🏎️ Analyse Expert F1</div>
               <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {f1Result}
+                <Reponse texte={f1Result} />
               </div>
             </div>
           )}
@@ -353,7 +354,7 @@ setPieceNom(nom);
             <div style={styles.card}>
               <div style={styles.cardTitle}>🔧 Diagnostic du mécanicien</div>
               <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                {panneResult}
+                <Reponse texte={panneResult} />
               </div>
               <div style={{ marginTop: 12, background: 'rgba(243,156,18,0.1)', border: '1px solid rgba(243,156,18,0.3)', borderRadius: 10, padding: 12 }}>
                 <p style={{ color: '#f39c12', fontSize: 12, margin: 0 }}>
