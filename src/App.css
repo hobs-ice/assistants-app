@@ -108,3 +108,5 @@ body {
 .reponse-md strong { color: inherit; }
 .reponse-md th, .reponse-md td { border: 1px solid rgba(128,128,128,0.35); padding: 6px 8px; }
 .reponse-md th { background: rgba(128,128,128,0.15); }
+
+.reponse-md a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

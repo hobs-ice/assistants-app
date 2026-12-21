@@ -1,3 +1,4 @@
+import Reponse from './Reponse';
 import { useState } from 'react';
 
 const styles = {
@@ -7,7 +8,7 @@ const styles = {
   input: { width: '100%', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 10, padding: '12px 14px', color: 'white', fontSize: 14, outline: 'none', marginBottom: 10, boxSizing: 'border-box' },
   select: { width: '100%', background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 10, padding: '12px 14px', color: 'white', fontSize: 14, outline: 'none', marginBottom: 10, boxSizing: 'border-box' },
   searchBtn: { width: '100%', background: 'linear-gradient(135deg, #667eea, #764ba2)', border: 'none', borderRadius: 10, padding: '13px', color: 'white', fontWeight: 700, fontSize: 15, cursor: 'pointer', marginBottom: 10 },
-  result: { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 16, color: 'rgba(255,255,255,0.85)', fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap' },
+  result: { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 16, color: 'rgba(255,255,255,0.85)', fontSize: 14, lineHeight: 1.7 },
   disclaimer: { background: 'rgba(255,193,7,0.1)', border: '1px solid rgba(255,193,7,0.3)', borderRadius: 10, padding: 10, marginTop: 12 },
   backBtn: { background: 'none', border: 'none', color: 'rgba(255,255,255,0.6)', cursor: 'pointer', fontSize: 14, marginBottom: 16, padding: 0 },
 
@@ -185,7 +186,7 @@ Termine avec un conseil personnalisé selon le profil.`
   </button>
   {visaResult && (
     <div>
-      <div style={styles.result}>{visaResult}</div>
+      <div style={styles.result}><Reponse texte={visaResult} /></div>
       <div style={styles.disclaimer}>
         <p style={{ color: '#ffc107', fontSize: 11, margin: 0 }}>
           ⚠️ Informations indicatives — vérifiez sur diplomatie.gouv.fr avant votre départ.
@@ -200,7 +201,7 @@ Termine avec un conseil personnalisé selon le profil.`
       {result && (
         <div style={styles.card}>
           <div style={styles.cardTitle}>🎯 Destinations recommandées</div>
-          <div style={styles.result}>{result}</div>
+          <div style={styles.result}><Reponse texte={result} /></div>
           <div style={styles.disclaimer}>
             <p style={{ color: '#ffc107', fontSize: 11, margin: 0 }}>
               ⚠️ Prix indicatifs basés sur les moyennes du marché. Vérifiez sur Skyscanner, Booking.com et Google Flights pour les prix en temps réel.
