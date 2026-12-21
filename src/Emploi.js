@@ -549,19 +549,19 @@ Continue la négociation en tant que recruteur. Réponds en 2-3 phrases.`
         </div>
       )}
 
-{offresTotal > 10 && (
+{section === 'offres' && offresTotal > 10 && (
   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
     <button onClick={() => rechercherOffres(offresPage - 1)} 
       disabled={offresPage === 0}
-      style={{ ...styles.searchBtn, width: 'auto', padding: '8px 16px', opacity: offresPage === 0 ? 0.4 : 1 }}>
+      style={{ ...styles.searchBtn, width: 'auto', padding: '8px 12px', whiteSpace: 'nowrap', fontSize: 13, opacity: offresPage === 0 ? 0.4 : 1 }}>
       ← Précédent
     </button>
-    <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, alignSelf: 'center' }}>
+    <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, alignSelf: 'center', flex: 1, textAlign: 'center', padding: '0 8px' }}>
       Page {offresPage + 1} · {offresTotal} offres
     </span>
     <button onClick={() => rechercherOffres(offresPage + 1)}
       disabled={(offresPage + 1) * 10 >= offresTotal}
-      style={{ ...styles.searchBtn, width: 'auto', padding: '8px 16px', opacity: (offresPage + 1) * 10 >= offresTotal ? 0.4 : 1 }}>
+      style={{ ...styles.searchBtn, width: 'auto', padding: '8px 12px', whiteSpace: 'nowrap', fontSize: 13, opacity: (offresPage + 1) * 10 >= offresTotal ? 0.4 : 1 }}>
       Suivant →
     </button>
   </div>

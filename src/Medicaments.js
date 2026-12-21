@@ -1,3 +1,4 @@
+import Reponse from './Reponse';
 import React, { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 
@@ -351,8 +352,8 @@ IMPORTANT : Rappelle toujours de consulter un médecin ou pharmacien.`
     {medImageResult && (
       <div style={styles.card}>
         <div style={styles.cardTitle}>💊 Médicament identifié</div>
-        <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-          <ReactMarkdown>{medImageResult}</ReactMarkdown>
+        <div style={{ ...styles.infoBox, fontSize: 14, lineHeight: 1.8, color: '#333' }}>
+          <Reponse texte={medImageResult} />
         </div>
         <div style={{ marginTop: 12, background: 'rgba(243,156,18,0.1)', border: '1px solid rgba(243,156,18,0.3)', borderRadius: 10, padding: 12 }}>
           <p style={{ color: '#f39c12', fontSize: 12, margin: 0 }}>
