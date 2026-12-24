@@ -391,4 +391,80 @@ app.get('/api/usda', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+
+// ===== Palmarès via Wikipédia (CC BY-SA 4.0) =====
+const WIKI_UA = 'MacAlfer/1.0 (' + (process.env.WIKI_CONTACT || 'contact@macaifer.com') + ')';
+const palmaresCache = new Map();
+
+async function wikiGet(params) {
+  const url = 'https://fr.wikipedia.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: '2', ...params });
+  const r = await fetch(url, { headers: { 'User-Agent': WIKI_UA, 'Api-User-Agent': WIKI_UA } });
+  if (!r.ok) throw new Error('wiki ' + r.status);
+  return r.json();
+}
+
+function htmlVersTexte(html) {
+  let depth = 0;
+  let t = html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(style|script)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<figure[\s\S]*?<\/figure>/gi, '')
+    .replace(/<sup[\s\S]*?<\/sup>/gi, '')
+    .replace(/<h[2-6][^>]*>([\s\S]*?)<\/h[2-6]>/gi, '\n\n**$1**\n')
+    .replace(/<caption[^>]*>([\s\S]*?)<\/caption>/gi, '\n\n**$1**\n')
+    .replace(/<(\/?)(ul|ol)\b[^>]*>|<li\b[^>]*>/gi, (m, close, list) => {
+      if (list) { depth += close ? -1 : 1; return '\n'; }
+      return '\n' + '  '.repeat(Math.max(depth - 1, 0)) + '- ';
+    })
+    .replace(/<\/(p|tr|th|td|div)>/gi, '\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;|&#160;/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/\u00a0/g, ' ')
+    .replace(/\[\s*modifier(?: le code)?(?:\s*\|\s*modifier le code)?\s*\]/gi, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  t = t.split(/\n+\*\*Records/)[0].trim();
+  return t.slice(0, 9000);
+}
+
+app.get('/api/palmares', async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().slice(0, 80);
+    const sport = String(req.query.sport || '').trim().slice(0, 30);
+    if (!q) return res.status(400).json({ error: 'Nom manquant' });
+    const cle = (q + '|' + sport).toLowerCase();
+    const hit = palmaresCache.get(cle);
+    if (hit && Date.now() - hit.t < 24 * 3600 * 1000) return res.json(hit.data);
+
+    const s = await wikiGet({ action: 'query', list: 'search', srsearch: (q + ' ' + sport).trim(), srlimit: '1' });
+    const titre = s?.query?.search?.[0]?.title;
+    if (!titre) return res.json({ found: false });
+
+    const sec = await wikiGet({ action: 'parse', page: titre, prop: 'sections' });
+    const liste = sec?.parse?.sections || [];
+    const cible = liste.find(x => x.toclevel === 1 && /palmar|titres|honneurs/i.test(x.line))
+               || liste.find(x => /palmar|titres|honneurs/i.test(x.line));
+    if (!cible) return res.json({ found: false, titre });
+
+    const p = await wikiGet({ action: 'parse', page: titre, section: cible.index, prop: 'text' });
+    const texte = htmlVersTexte(p?.parse?.text || '');
+    if (!texte) return res.json({ found: false, titre });
+
+    const data = {
+      found: true, titre, texte,
+      url: 'https://fr.wikipedia.org/wiki/' + encodeURIComponent(titre.replace(/ /g, '_')),
+      source: 'Wikipédia (CC BY-SA 4.0)'
+    };
+    palmaresCache.set(cle, { t: Date.now(), data });
+    res.json(data);
+  } catch (e) {
+    console.error('palmares', e.message);
+    res.status(500).json({ error: 'Indisponible' });
+  }
+});
 app.listen(PORT, () => console.log(`Serveur démarré sur le port ${PORT}`));

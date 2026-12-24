@@ -85,7 +85,7 @@ Structure OBLIGATOIRE :
 🌍 INFORMATIONS GÉNÉRALES (pays, sport, fondation)
 ⭐ FAITS MARQUANTS
 
-Sois précis et complet. Maximum 300 mots.`
+Sois précis mais prudent : n'écris une année, un nombre de titres ou un résultat que si tu en es certain. En cas de doute, écris « à vérifier » ou omets l'information. N'invente jamais. Maximum 300 mots.`
             }]
           })
         });
@@ -112,7 +112,7 @@ Structure OBLIGATOIRE :
 🌍 CARRIÈRE EN BREF (équipes, dates)
 ⭐ FAIT MARQUANT
 
-Sois précis et complet. Maximum 300 mots.`
+Sois précis mais prudent : n'écris une année, un nombre de titres ou un résultat que si tu en es certain. En cas de doute, écris « à vérifier » ou omets l'information. N'invente jamais. Maximum 300 mots.`
             }]
           })
         });
@@ -444,7 +444,8 @@ const verifierQuizSport = (reponse) => {
             <a href="https://eastcoach-westcoach.com/"
               target="_blank" rel="noreferrer"
               style={{ ...styles.searchBtn, textDecoration: 'none', textAlign: 'center', display: 'block' }}>
-              👨‍🏫 Trouver un coach
+              👨‍🏫 Coming soon..
+                 
             </a>
           </div>
           <div style={styles.card}>

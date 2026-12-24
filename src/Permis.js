@@ -310,7 +310,7 @@ Donne des astuces pratiques, les erreurs à éviter et les points clés pour l'e
       {section === 'autoecole' && (
         <div>
           <div style={styles.card}>
-            <div style={styles.cardTitle}>🏫 Trouver une auto-école</div>
+            <div style={styles.cardTitle}>🏫 Choisir son auto-école</div>
             <input style={styles.input} placeholder="Votre ville (ex: Paris, Lyon...)"
               value={ville} onChange={e => setVille(e.target.value)} />
             <select style={styles.select} value={typePermis} onChange={e => setTypePermis(e.target.value)}>
@@ -320,8 +320,8 @@ Donne des astuces pratiques, les erreurs à éviter et les points clés pour l'e
               <option value="bateau">⛵ Permis bateau</option>
             </select>
             <button style={styles.searchBtn} disabled={loading || !ville}
-              onClick={() => askIA(`Je cherche une auto-école pour le permis ${typePermis} à ${ville}.\n\nDonne-moi :\n1. Les critères pour choisir une bonne auto-école\n2. Les questions à poser avant de s'inscrire\n3. Le prix moyen du permis ${typePermis} en France\n4. Les labels de qualité à rechercher (qualité auto-école, etc.)\n5. Les alternatives en ligne (permis accéléré, code en ligne...)`)}>
-              {loading ? '⏳ Recherche...' : '🏫 Obtenir des conseils'}
+                            onClick={() => askIA(`Je veux choisir une auto-école pour le permis ${typePermis} à ${ville}.\n\nDonne-moi, sans citer d'auto-école précise :\n1. Les critères pour choisir une bonne auto-école\n2. Les questions à poser avant de s'inscrire\n3. Les pièges à éviter (forfaits trompeurs, frais cachés, heures non incluses)\n4. Le prix moyen du permis ${typePermis} en France\n5. Les aides au financement (CPF, permis à 1 € par jour, aides régionales, aides de France Travail, aides pour les jeunes)\n6. Les alternatives (auto-école en ligne, permis accéléré, conduite supervisée)\n\nTermine en conseillant de comparer plusieurs établissements de ${ville} (avis, taux de réussite à l'examen, tarifs détaillés).`)}>
+              {loading ? '⏳ Recherche...' : '🏫 Guide pour bien choisir'}
             </button>
             
           </div>
