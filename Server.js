@@ -416,9 +416,12 @@ function htmlVersTexte(html) {
       const entete = cap ? '<h4>' + cap[1] + '</h4>' : '';
       const ths = [...tbl.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi)].map(m => m[1]);
       const tds = [...tbl.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(m => m[1]);
-      if (ths.length && ths.length === tds.length) {
+      if (ths.length && ths.length <= 6 && ths.length === tds.length) {
         return entete + ths.map((h, i) => '<h5>' + h + '</h5>' + tds[i]).join('');
       }
+
+            const maxCol = Math.max(0, ...[...tbl.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map(r => [...r[1].matchAll(/<t[hd]\b/gi)].length));
+      if (maxCol > 6) return '';
       const lignes = [...tbl.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map(r => {
         const cells = [...r[1].matchAll(/<(th|td)[^>]*>([\s\S]*?)<\/\1>/gi)];
         if (!cells.length) return '';
@@ -523,17 +526,21 @@ app.get('/api/palmares-suggest', async (req, res) => {
     const cle = q.toLowerCase();
     const hit = suggestCache.get(cle);
     if (hit && Date.now() - hit.t < 6 * 3600 * 1000) return res.json(hit.data);
-    const r = await fetch('https://fr.wikipedia.org/w/rest.php/v1/search/title?limit=30&q=' + encodeURIComponent(q),
-      { headers: { 'User-Agent': WIKI_UA, 'Api-User-Agent': WIKI_UA } });
+    const r = await fetch('https://fr.wikipedia.org/w/rest.php/v1/search/title?limit=30&q=' + encodeURIComponent(q), {
+      headers: { 'User-Agent': WIKI_UA, 'Api-User-Agent': WIKI_UA },
+      signal: AbortSignal.timeout(8000)
+    });
     if (!r.ok) throw new Error('suggest ' + r.status);
     const d = await r.json();
-        const data = (d.pages || [])
+    const data = (d.pages || [])
       .filter(p => {
         const desc = p.description || '';
         return MOTS_SPORT.test(desc) && !MOTS_EXCLUS.test(desc);
       })
       .slice(0, 8)
       .map(p => ({ titre: p.title, description: p.description || '' }));
+    suggestCache.set(cle, { t: Date.now(), data });
+    res.json(data);
   } catch (e) {
     console.error('suggest', e.message);
     res.json([]);
