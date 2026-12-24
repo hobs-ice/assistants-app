@@ -64,68 +64,27 @@ const [bonnesConsecutives, setBonnesConsecutives] = useState(() => parseInt(loca
     setSearchLoading(true);
     setEquipeResult(null);
     setSportifResult(null);
+    const definir = (palmares) => {
+      if (searchType === 'equipe') setEquipeResult({ nom: searchQuery, palmares });
+      else setSportifResult({ nom: searchQuery, palmares });
+    };
     try {
-      if (searchType === 'equipe') {
-        // Groq pour le palmarès équipe
-        const response = await fetch('https://assistants-app-production.up.railway.app/api/claude', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            messages: [{
-              role: 'user',
-              content: `Tu es exclusivement un expert sportif dans l'app MacAlfer.
-IMPORTANT : Si la question n'est PAS liée au sport, réponds : "Je suis l'assistant Sport 🏅 Essayez un autre assistant MacAlfer plus adapté !"
-
-Tu es un expert sportif. Donne le palmarès complet de l'équipe ${searchQuery}.
-
-
-Structure OBLIGATOIRE :
-🏆 TITRES MAJEURS (championnats, coupes, avec années)
-🥇 RECORDS ET STATISTIQUES CLÉS
-🌍 INFORMATIONS GÉNÉRALES (pays, sport, fondation)
-⭐ FAITS MARQUANTS
-
-Sois précis mais prudent : n'écris une année, un nombre de titres ou un résultat que si tu en es certain. En cas de doute, écris « à vérifier » ou omets l'information. N'invente jamais. Maximum 300 mots.`
-            }]
-          })
-        });
-        const data = await response.json();
-        setEquipeResult({ nom: searchQuery, palmares: data.content?.[0]?.text || 'Aucune réponse reçue' });
+      const response = await fetch(
+        'https://assistants-app-production.up.railway.app/api/palmares?q=' + encodeURIComponent(searchQuery.trim())
+      );
+      if (!response.ok) throw new Error('indisponible');
+      const data = await response.json();
+      if (data.found) {
+        definir(
+          '### ' + data.titre + '\n\n' + data.texte +
+          '\n\n---\n\nSource : [' + data.source + '](' + data.url + '). Contenu adapté pour l\'affichage.'
+        );
       } else {
-        // Groq pour le palmarès sportif
-        const response = await fetch('https://assistants-app-production.up.railway.app/api/claude', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            messages: [{
-              role: 'user',
-              content: `Tu es exclusivement un expert sportif dans l'app MacAlfer.
-IMPORTANT : Si la question n'est PAS liée au sport, réponds : "Je suis l'assistant Sport 🏅 Essayez un autre assistant MacAlfer plus adapté !"
-
-Tu es un expert sportif. Donne le palmarès complet de ${searchQuery}.
-
-
-Structure OBLIGATOIRE :
-🏆 TITRES MAJEURS (avec années)
-🥇 RÉCOMPENSES INDIVIDUELLES
-📊 RECORDS ET STATISTIQUES CLÉS
-🌍 CARRIÈRE EN BREF (équipes, dates)
-⭐ FAIT MARQUANT
-
-Sois précis mais prudent : n'écris une année, un nombre de titres ou un résultat que si tu en es certain. En cas de doute, écris « à vérifier » ou omets l'information. N'invente jamais. Maximum 300 mots.`
-            }]
-          })
-        });
-        const data = await response.json();
-        setSportifResult({ nom: searchQuery, palmares: data.content?.[0]?.text || 'Aucune réponse reçue' });
+        definir('Aucun palmarès trouvé pour « ' + searchQuery + ' ». Vérifiez l\'orthographe ou ajoutez le sport (ex. « Chelsea football »).');
       }
     } catch (error) {
       console.error('Erreur:', error);
-      if (searchType === 'equipe') {
-        setEquipeResult({ nom: searchQuery, palmares: '⚠️ Service temporairement indisponible. Réessayez dans un instant.' });
-      } else {
-        setSportifResult({ nom: searchQuery, palmares: '⚠️ Service temporairement indisponible. Réessayez dans un instant.' });
-      }
+      definir('⚠️ Service temporairement indisponible. Réessayez dans un instant.');
     }
     setSearchLoading(false);
   };

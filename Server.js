@@ -438,37 +438,56 @@ function htmlVersTexte(html) {
     .replace(/\[\s*modifier(?: le code)?(?:\s*\|\s*modifier le code)?\s*\]/gi, '')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
+    .replace(/\n+([ \t]*- )/g, '\n$1')
     .trim();
   t = t.split(/\n+\*\*Records/)[0].trim();
   return t.slice(0, 9000);
 }
 
+function extraireSection(html) {
+  const re = /<h([2-4])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
+  const titres = [];
+  let m;
+  while ((m = re.exec(html))) {
+    titres.push({ niveau: Number(m[1]), texte: m[2].replace(/<[^>]+>/g, '').trim(), debut: m.index });
+  }
+  for (const rx of [/palmar[eè]s/i, /^(titres|distinctions|honneurs|r[eé]compenses)/i]) {
+    const i = titres.findIndex(h => rx.test(h.texte));
+    if (i < 0) continue;
+    const h = titres[i];
+    const suivant = titres.slice(i + 1).find(x => x.niveau <= h.niveau);
+    return html.slice(h.debut, suivant ? suivant.debut : html.length);
+  }
+  return null;
+}
+
 app.get('/api/palmares', async (req, res) => {
   try {
     const q = String(req.query.q || '').trim().slice(0, 80);
-    const sport = String(req.query.sport || '').trim().slice(0, 30);
-    if (!q) return res.status(400).json({ error: 'Nom manquant' });
-    const cle = (q + '|' + sport).toLowerCase();
+    let titre = String(req.query.titre || '').trim().slice(0, 120);
+    if (!q && !titre) return res.status(400).json({ error: 'Nom manquant' });
+    const cle = (titre || q).toLowerCase();
     const hit = palmaresCache.get(cle);
     if (hit && Date.now() - hit.t < 24 * 3600 * 1000) return res.json(hit.data);
 
-    const s = await wikiGet({ action: 'query', list: 'search', srsearch: (q + ' ' + sport).trim(), srlimit: '1' });
-    const titre = s?.query?.search?.[0]?.title;
-    if (!titre) return res.json({ found: false });
-
-    const sec = await wikiGet({ action: 'parse', page: titre, prop: 'sections' });
-    const liste = sec?.parse?.sections || [];
-    const cible = liste.find(x => x.toclevel === 1 && /palmar|titres|honneurs/i.test(x.line))
-               || liste.find(x => /palmar|titres|honneurs/i.test(x.line));
-    if (!cible) return res.json({ found: false, titre });
-
-    const p = await wikiGet({ action: 'parse', page: titre, section: cible.index, prop: 'text' });
-    const texte = htmlVersTexte(p?.parse?.text || '');
-    if (!texte) return res.json({ found: false, titre });
+    if (!titre) {
+      const s = await wikiGet({ action: 'query', list: 'search', srsearch: q, srlimit: '1' });
+      titre = s?.query?.search?.[0]?.title;
+      if (!titre) return res.json({ found: false });
+    }
+    const p = await wikiGet({
+      action: 'parse', page: titre, prop: 'text', redirects: '1',
+      disabletoc: '1', disableeditsection: '1', disablelimitreport: '1'
+    });
+    const titreReel = p?.parse?.title || titre;
+    const bloc = extraireSection(p?.parse?.text || '');
+    if (!bloc) return res.json({ found: false, titre: titreReel });
+    const texte = htmlVersTexte(bloc);
+    if (!texte) return res.json({ found: false, titre: titreReel });
 
     const data = {
-      found: true, titre, texte,
-      url: 'https://fr.wikipedia.org/wiki/' + encodeURIComponent(titre.replace(/ /g, '_')),
+      found: true, titre: titreReel, texte,
+      url: 'https://fr.wikipedia.org/wiki/' + encodeURIComponent(titreReel.replace(/ /g, '_')),
       source: 'Wikipédia (CC BY-SA 4.0)'
     };
     palmaresCache.set(cle, { t: Date.now(), data });
@@ -476,6 +495,27 @@ app.get('/api/palmares', async (req, res) => {
   } catch (e) {
     console.error('palmares', e.message);
     res.status(500).json({ error: 'Indisponible' });
+  }
+});
+
+const suggestCache = new Map();
+app.get('/api/palmares-suggest', async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().slice(0, 60);
+    if (q.length < 3) return res.json([]);
+    const cle = q.toLowerCase();
+    const hit = suggestCache.get(cle);
+    if (hit && Date.now() - hit.t < 6 * 3600 * 1000) return res.json(hit.data);
+    const r = await fetch('https://fr.wikipedia.org/w/rest.php/v1/search/title?limit=8&q=' + encodeURIComponent(q),
+      { headers: { 'User-Agent': WIKI_UA, 'Api-User-Agent': WIKI_UA } });
+    if (!r.ok) throw new Error('suggest ' + r.status);
+    const d = await r.json();
+    const data = (d.pages || []).map(p => ({ titre: p.title, description: p.description || '' }));
+    suggestCache.set(cle, { t: Date.now(), data });
+    res.json(data);
+  } catch (e) {
+    console.error('suggest', e.message);
+    res.json([]);
   }
 });
 app.listen(PORT, () => console.log(`Serveur démarré sur le port ${PORT}`));
