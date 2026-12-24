@@ -516,7 +516,8 @@ app.get('/api/palmares', async (req, res) => {
 });
 
 const MOTS_SPORT = /football|joueu(?:r|se)|tennis|basket|rugby|handball|volley|cyclis|coureu|pilote|nageu|natation|athl[eè]te|boxeu|boxe|judo|karat|escrim|gymnast|skieu|golf|hockey|catcheu|lutteu|sportif|sportive|club|équipe|entra[iî]neur|arbitre|surf|triathl|marathon|rameu|aviron|alpinis|escalad|patineu|cricket|baseball|haltérophil|combattant|formule 1|nba|nfl|pétanque|badminton|plongeu|biathl|snowboard|sprinteu|lanceu|sauteu|gardien|attaquant|défenseur|milieu de terrain/i;
-const MOTS_EXCLUS = /rivalit|derby|homonymie|saison|bilan|liste de|compétition|stade|palmar/i;
+const MOTS_EXCLUS = /rivalit|derby|homonymie|saison|bilan|liste de|stade|palmar/i;
+const DEBUT_EXCLU = /^(épreuve|évènement|événement|course|compétition|tournoi|championnat|trail|ultra)/i;
 
 const suggestCache = new Map();
 app.get('/api/palmares-suggest', async (req, res) => {
@@ -535,7 +536,7 @@ app.get('/api/palmares-suggest', async (req, res) => {
     const data = (d.pages || [])
       .filter(p => {
         const desc = p.description || '';
-        return MOTS_SPORT.test(desc) && !MOTS_EXCLUS.test(desc);
+        return MOTS_SPORT.test(desc) && !MOTS_EXCLUS.test(desc) && !DEBUT_EXCLU.test(desc);
       })
       .slice(0, 8)
       .map(p => ({ titre: p.title, description: p.description || '' }));
