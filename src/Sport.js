@@ -1,5 +1,5 @@
 import Reponse from './Reponse';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 
 
@@ -33,6 +33,8 @@ export default function Sport({ onBack }) {
   const [sportifContraintes, setSportifContraintes] = useState([]);
   const [sportifResult2, setSportifResult2] = useState('');
   const [sportifLoading, setSportifLoading] = useState(false);
+  const [suggestions, setSuggestions] = useState([]);
+  const [titreChoisi, setTitreChoisi] = useState('');
   
   const [quizSport, setQuizSport] = useState('soccer');
 const [quizQuestion, setQuizQuestion] = useState(null);
@@ -59,19 +61,18 @@ const [bonnesConsecutives, setBonnesConsecutives] = useState(() => parseInt(loca
     { id: 'handicap', label: '♿ Adapté handicap' },
   ];
 
-  const rechercherEquipe = async () => {
-    if (!searchQuery.trim()) return;
+  const rechercherEquipe = async (titreDirect) => {
+    const titre = typeof titreDirect === 'string' ? titreDirect : '';
+    if (!titre && !searchQuery.trim()) return;
+    setSuggestions([]);
     setSearchLoading(true);
     setEquipeResult(null);
     setSportifResult(null);
-    const definir = (palmares) => {
-      if (searchType === 'equipe') setEquipeResult({ nom: searchQuery, palmares });
-      else setSportifResult({ nom: searchQuery, palmares });
-    };
+    const definir = (palmares) => setEquipeResult({ nom: titre || searchQuery, palmares });
     try {
-      const response = await fetch(
-        'https://assistants-app-production.up.railway.app/api/palmares?q=' + encodeURIComponent(searchQuery.trim())
-      );
+      const url = 'https://assistants-app-production.up.railway.app/api/palmares?' +
+        (titre ? 'titre=' + encodeURIComponent(titre) : 'q=' + encodeURIComponent(searchQuery.trim()));
+      const response = await fetch(url);
       if (!response.ok) throw new Error('indisponible');
       const data = await response.json();
       if (data.found) {
@@ -80,7 +81,7 @@ const [bonnesConsecutives, setBonnesConsecutives] = useState(() => parseInt(loca
           '\n\n---\n\nSource : [' + data.source + '](' + data.url + '). Contenu adapté pour l\'affichage.'
         );
       } else {
-        definir('Aucun palmarès trouvé pour « ' + searchQuery + ' ». Vérifiez l\'orthographe ou ajoutez le sport (ex. « Chelsea football »).');
+        definir('Aucun palmarès trouvé pour « ' + (titre || searchQuery) + ' ». Choisissez une suggestion dans la liste ou vérifiez l\'orthographe.');
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -88,6 +89,25 @@ const [bonnesConsecutives, setBonnesConsecutives] = useState(() => parseInt(loca
     }
     setSearchLoading(false);
   };
+
+  const choisirSuggestion = (s) => {
+    setSearchQuery(s.titre);
+    setTitreChoisi(s.titre);
+    setSuggestions([]);
+    rechercherEquipe(s.titre);
+  };
+
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (q.length < 3 || q === titreChoisi) { setSuggestions([]); return; }
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch('https://assistants-app-production.up.railway.app/api/palmares-suggest?q=' + encodeURIComponent(q));
+        setSuggestions(r.ok ? await r.json() : []);
+      } catch (e) { setSuggestions([]); }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchQuery, titreChoisi]);
 
 
   const conseilSport = async () => {
@@ -276,65 +296,39 @@ const verifierQuizSport = (reponse) => {
 
       {/* PALMARÈS */}
       {section === 'palmares' && (
-        <div>
+                <div>
           <div style={styles.card}>
             <div style={styles.cardTitle}>🎖️ Palmarès équipe ou sportif</div>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-              <button onClick={() => { setSearchType('equipe'); setEquipeResult(null); setSportifResult(null); }}
-                style={{ ...styles.typeBtn, ...(searchType === 'equipe' ? styles.typeBtnActive : {}) }}>
-                🏟️ Équipe
-              </button>
-              <button onClick={() => { setSearchType('sportif'); setEquipeResult(null); setSportifResult(null); }}
-                style={{ ...styles.typeBtn, ...(searchType === 'sportif' ? styles.typeBtnActive : {}) }}>
-                👤 Sportif
-              </button>
-            </div>
             <input style={styles.input}
-              placeholder={searchType === 'equipe' ? 'Ex: PSG, Real Madrid, All Blacks...' : 'Ex: Mbappe, Nadal, Michael Jordan...'}
+              placeholder="Club, équipe ou sportif (ex. PSG, Nadal, Michael Jordan)"
               value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
+              onChange={e => { setSearchQuery(e.target.value); setTitreChoisi(''); }}
               onKeyDown={e => e.key === 'Enter' && rechercherEquipe()} />
+            {suggestions.length > 0 && (
+              <div style={{ margin: '8px 0 12px', borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(128,128,128,0.35)' }}>
+                {suggestions.map((s, i) => (
+                  <div key={i} onClick={() => choisirSuggestion(s)}
+                    style={{ padding: '10px 14px', cursor: 'pointer', color: '#fff', background: 'rgba(255,255,255,0.05)', borderTop: i ? '1px solid rgba(128,128,128,0.25)' : 'none' }}>
+                    <div style={{ fontWeight: 700 }}>{s.titre}</div>
+                    {s.description ? <div style={{ fontSize: 12, opacity: 0.7 }}>{s.description}</div> : null}
+                  </div>
+                ))}
+              </div>
+            )}
             <button style={styles.searchBtn} onClick={rechercherEquipe} disabled={searchLoading}>
               {searchLoading ? '⏳ Recherche en cours...' : '🔍 Voir le palmarès'}
             </button>
           </div>
 
-          {/* RÉSULTAT ÉQUIPE */}
+          {/* RÉSULTAT */}
           {equipeResult && (
             <div style={styles.card}>
-              <div style={styles.cardTitle}>🏟️ {equipeResult.nom}</div>
-              <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
+              <div style={styles.cardTitle}>🏅 {equipeResult.nom}</div>
+              <div style={{ ...styles.infoBox, fontSize: 14, lineHeight: 1.6, color: '#333' }}>
                 <Reponse texte={equipeResult.palmares} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
-                <a href={`https://www.transfermarkt.fr/schnellsuche/ergebnis/schnellsuche?query=${encodeURIComponent(equipeResult.nom)}`}
-                  target="_blank" rel="noreferrer"
-                  style={{ ...styles.searchBtn, textDecoration: 'none', textAlign: 'center', background: 'linear-gradient(135deg, #27ae60, #1e8449)' }}>
-                  🏆 Voir sur Transfermarkt
-                </a>
-                <a href={`https://www.google.com/search?q=${encodeURIComponent(equipeResult.nom)}+palmarès+titres`}
-                  target="_blank" rel="noreferrer"
-                  style={{ ...styles.searchBtn, textDecoration: 'none', textAlign: 'center', background: 'linear-gradient(135deg, #4285f4, #1a4fd6)' }}>
-                  🔵 Plus sur Google
-                </a>
-              </div>
-            </div>
-          )}
-
-          {/* RÉSULTAT SPORTIF */}
-          {sportifResult && (
-            <div style={styles.card}>
-              <div style={styles.cardTitle}>👤 {sportifResult.nom}</div>
-              <div style={{ ...styles.infoBox, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, color: '#333' }}>
-                <Reponse texte={sportifResult.palmares} />
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
-                <a href={`https://fr.wikipedia.org/wiki/${encodeURIComponent(sportifResult.nom.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('_'))}`}
-                  target="_blank" rel="noreferrer"
-                  style={{ ...styles.searchBtn, textDecoration: 'none', textAlign: 'center', background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
-                  📖 Fiche Wikipedia
-                </a>
-                <a href={`https://www.google.com/search?q=${encodeURIComponent(sportifResult.nom)}+palmarès+carrière`}
+                <a href={`https://www.google.com/search?q=${encodeURIComponent(equipeResult.nom)}+palmarès`}
                   target="_blank" rel="noreferrer"
                   style={{ ...styles.searchBtn, textDecoration: 'none', textAlign: 'center', background: 'linear-gradient(135deg, #4285f4, #1a4fd6)' }}>
                   🔵 Plus sur Google
