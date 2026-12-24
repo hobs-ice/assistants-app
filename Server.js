@@ -412,14 +412,24 @@ function htmlVersTexte(html) {
     .replace(/<figure[\s\S]*?<\/figure>/gi, '')
     .replace(/<sup[\s\S]*?<\/sup>/gi, '')
     .replace(/<table[\s\S]*?<\/table>/gi, (tbl) => {
-      const ths = [...tbl.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi)].map(m => m[1]);
-      const tds = [...tbl.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(m => m[1]);
       const cap = tbl.match(/<caption[^>]*>([\s\S]*?)<\/caption>/i);
       const entete = cap ? '<h4>' + cap[1] + '</h4>' : '';
+      const ths = [...tbl.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi)].map(m => m[1]);
+      const tds = [...tbl.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(m => m[1]);
       if (ths.length && ths.length === tds.length) {
         return entete + ths.map((h, i) => '<h5>' + h + '</h5>' + tds[i]).join('');
       }
-      return tbl;
+      const lignes = [...tbl.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map(r => {
+        const cells = [...r[1].matchAll(/<(th|td)[^>]*>([\s\S]*?)<\/\1>/gi)];
+        if (!cells.length) return '';
+        if (cells.some(c => /<li\b/i.test(c[2]))) {
+          return cells.map(c => c[1].toLowerCase() === 'th' ? '<h5>' + c[2] + '</h5>' : c[2]).join('');
+        }
+        if (cells.length > 6) return '';
+        const txt = cells.map(c => titre(c[2])).filter(Boolean).join(' · ');
+        return txt ? '<ul><li>' + txt + '</li></ul>' : '';
+      });
+      return entete + lignes.join('');
     })
     .replace(/<(h[2-6])[^>]*>([\s\S]*?)<\/\1>/gi, (m, h, inner) => '\n\n**' + titre(inner) + '**\n')
     .replace(/<caption[^>]*>([\s\S]*?)<\/caption>/gi, (m, inner) => '\n\n**' + titre(inner) + '**\n')
@@ -440,8 +450,12 @@ function htmlVersTexte(html) {
     .replace(/\n{3,}/g, '\n\n')
     .replace(/\n+([ \t]*- )/g, '\n$1')
     .trim();
-  t = t.split(/\n+\*\*Records/)[0].trim();
-  return t.slice(0, 9000);
+  t = t.split(/\n+\*\*(?:Records|Bilan sportif|Bilan par|Coefficient|Classement UEFA|Championnats disputés)/)[0].trim();
+  if (t.length > 7000) {
+    t = t.slice(0, 7000);
+    t = t.slice(0, t.lastIndexOf('\n')) + '\n\n…';
+  }
+  return t;
 }
 
 function extraireSection(html) {
