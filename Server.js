@@ -547,4 +547,46 @@ app.get('/api/palmares-suggest', async (req, res) => {
     res.json([]);
   }
 });
+
+const actusCache = new Map();
+app.get('/api/actus', async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().slice(0, 60);
+    if (!q) return res.status(400).json({ error: 'Sujet manquant' });
+    const cle = q.toLowerCase();
+    const hit = actusCache.get(cle);
+    if (hit && Date.now() - hit.t < 20 * 60 * 1000) return res.json(hit.data);
+    const key = (process.env.CURRENTS_API_KEY || '').trim();
+    if (!key) return res.status(500).json({ error: 'Non configuré' });
+
+    const url = 'https://api.currentsapi.services/v1/search?' +
+      new URLSearchParams({ keywords: q, language: 'fr', apiKey: key });
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error('currents ' + r.status);
+    const d = await r.json();
+
+    const vus = new Set();
+    const articles = (d.news || [])
+      .filter(a => a.title && a.url && !vus.has(a.title) && vus.add(a.title))
+      .sort((a, b) => String(b.published).localeCompare(String(a.published)))
+      .slice(0, 12)
+      .map(a => {
+        let source = '';
+        try { source = new URL(a.url).hostname.replace(/^www\./, ''); } catch (e) {}
+        return {
+          titre: a.title,
+          description: (a.description || '').slice(0, 220),
+          url: a.url,
+          source,
+          date: String(a.published || '').slice(0, 10),
+          image: a.image && a.image !== 'None' ? a.image : ''
+        };
+      });
+    actusCache.set(cle, { t: Date.now(), data: articles });
+    res.json(articles);
+  } catch (e) {
+    console.error('actus', e.message);
+    res.status(500).json({ error: 'Indisponible' });
+  }
+});
 app.listen(PORT, () => console.log(`Serveur démarré sur le port ${PORT}`));
