@@ -14,7 +14,7 @@ const sportsPopulaires = [
   { id: 'boxing', label: '🥊 Boxe', query: 'Boxing' },
   { id: 'mma', label: '🥋 MMA', query: 'MMA' },
   { id: 'formula1', label: '🏎️ F1', query: 'Motorsport' },
-  { id: 'golf', label: '⛳ Golf', query: 'Golf' },
+  { id: 'golf', label: '⛳ Golf', query: 'Golfeur PGA' },
   { id: 'volleyball', label: '🏐 Volleyball', query: 'Volleyball' },
 ];
 
@@ -35,6 +35,10 @@ export default function Sport({ onBack }) {
   const [sportifLoading, setSportifLoading] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const [titreChoisi, setTitreChoisi] = useState('');
+  const [actus, setActus] = useState([]);
+const [actusLoading, setActusLoading] = useState(false);
+const [actusErreur, setActusErreur] = useState('');
+const [actuQuery, setActuQuery] = useState('');
   
   const [quizSport, setQuizSport] = useState('soccer');
 const [quizQuestion, setQuizQuestion] = useState(null);
@@ -108,6 +112,31 @@ const [bonnesConsecutives, setBonnesConsecutives] = useState(() => parseInt(loca
     }, 300);
     return () => clearTimeout(t);
   }, [searchQuery, titreChoisi]);
+  const chargerActus = async (sujet) => {
+    const q = (sujet || '').trim();
+    if (!q) return;
+    setActusLoading(true);
+    setActusErreur('');
+    setActus([]);
+    try {
+      const r = await fetch('https://assistants-app-production.up.railway.app/api/actus?q=' + encodeURIComponent(q));
+      if (!r.ok) throw new Error('indisponible');
+      const data = await r.json();
+      const liste = Array.isArray(data) ? data : [];
+      setActus(liste);
+      if (!liste.length) setActusErreur('Aucun article trouvé pour « ' + q + ' ».');
+    } catch (e) {
+      setActusErreur('⚠️ Actualités indisponibles pour le moment. Réessayez dans un instant.');
+    }
+    setActusLoading(false);
+  };
+
+  useEffect(() => {
+    if (section !== 'actu' || actus.length > 0 || actusLoading) return;
+    const sport = sportsPopulaires.find(s => s.id === sportSelec);
+    if (sport) chargerActus(sport.query);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section]);
 
 
   const conseilSport = async () => {
@@ -231,8 +260,7 @@ const verifierQuizSport = (reponse) => {
       {/* NAVIGATION */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, marginBottom: 16 }}>
         {[
-          { id: 'actu', label: '📰 Actualité' },
-          { id: 'resultats', label: '🏆 Résultats' },
+          { id: 'actu', label: '📰 Actus & résultats' },
           { id: 'palmares', label: '🎖️ Palmarès' },
           { id: 'conseil', label: '🎯 Mon sport' },
           { id: 'coach', label: '👨‍🏫 Coach' },
@@ -246,51 +274,57 @@ const verifierQuizSport = (reponse) => {
         
       </div>
 
-      {/* ACTUALITÉ */}
+            {/* ACTUS & RÉSULTATS */}
       {section === 'actu' && (
         <div>
           <div style={styles.card}>
-            <div style={styles.cardTitle}>📰 Actualité sportive</div>
+            <div style={styles.cardTitle}>📰 Actus & résultats</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
               {sportsPopulaires.map(s => (
-                <button key={s.id} onClick={() => setSportSelec(s.id)}
-                  style={{ ...styles.filtreBtn, ...(sportSelec === s.id ? styles.filtreBtnActive : {}) }}>
+                <button key={s.id}
+                  onClick={() => { setActuQuery(''); setSportSelec(s.id); chargerActus(s.query); }}
+                  style={{ ...styles.filtreBtn, ...(sportSelec === s.id && !actuQuery.trim() ? styles.filtreBtnActive : {}) }}>
                   {s.label}
                 </button>
               ))}
             </div>
-            <a href={`https://news.google.com/search?q=${sportsPopulaires.find(s => s.id === sportSelec)?.query}+sport&hl=fr`}
-              target="_blank" rel="noreferrer"
-              style={{ ...styles.searchBtn, display: 'block', textAlign: 'center', textDecoration: 'none', marginBottom: 8 }}>
-              📰 Dernières news Google
-            </a>
-            <a href="https://www.beinsports.com/france/"
-              target="_blank" rel="noreferrer"
-              style={{ ...styles.searchBtn, display: 'block', textAlign: 'center', textDecoration: 'none', background: 'linear-gradient(135deg, #f5a623, #e67e22)' }}>
-              🗞️ Info
-            </a>
-          </div>
-        </div>
-      )}
-
-      {/* RÉSULTATS */}
-      {section === 'resultats' && (
-        <div>
-          <div style={styles.card}>
-            <div style={styles.cardTitle}>🏆 Résultats & Matchs</div>
             <input style={styles.input}
-              placeholder="Nom de ton équipe (ex: PSG, OM, Lakers...)"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-             
-              <a href={`https://www.google.com/search?q=${encodeURIComponent(searchQuery)}+résultats+matchs`}
-                target="_blank" rel="noreferrer"
-                style={{ ...styles.searchBtn, textDecoration: 'none', textAlign: 'center', background: 'linear-gradient(135deg, #4285f4, #1a4fd6)' }}>
-                🔵 Rechercher sur Google
-              </a>
-            </div>
+              placeholder="Un club ou un sportif (ex: PSG, Nadal, Lakers...)"
+              value={actuQuery}
+              onChange={e => setActuQuery(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && chargerActus(actuQuery)} />
+            <button style={styles.searchBtn} onClick={() => chargerActus(actuQuery)} disabled={actusLoading || !actuQuery.trim()}>
+              {actusLoading ? '⏳ Chargement...' : '🔍 Voir les actus'}
+            </button>
+            <a href={`https://www.google.com/search?q=${encodeURIComponent((actuQuery.trim() || sportsPopulaires.find(s => s.id === sportSelec)?.query || '') + ' résultats matchs')}`}
+              target="_blank" rel="noreferrer"
+              style={{ ...styles.searchBtn, display: 'block', textAlign: 'center', textDecoration: 'none', marginTop: 8, background: 'linear-gradient(135deg, #4285f4, #1a4fd6)' }}>
+              🔵 Résultats en direct (Google)
+            </a>
           </div>
+
+          {(actus.length > 0 || actusErreur || actusLoading) && (
+            <div style={styles.card}>
+              <div style={styles.cardTitle}>🗞️ Dernières actualités</div>
+              {actusLoading && <div style={{ textAlign: 'center', padding: 12, color: '#fff', opacity: 0.8 }}>⏳ Chargement...</div>}
+              {actusErreur && <div style={{ padding: 12, color: '#fff' }}>{actusErreur}</div>}
+              {actus.map((a, i) => (
+                <a key={i} href={a.url} target="_blank" rel="noreferrer"
+                  style={{ display: 'block', textDecoration: 'none', color: '#fff', padding: '12px 0', borderTop: i ? '1px solid rgba(128,128,128,0.25)' : 'none' }}>
+                  <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.35 }}>{a.titre}</div>
+                  {a.description ? <div style={{ fontSize: 13, opacity: 0.75, marginTop: 4, lineHeight: 1.4 }}>{a.description}</div> : null}
+                  <div style={{ fontSize: 12, opacity: 0.6, marginTop: 6 }}>
+                    {a.source}{a.date ? ' · ' + a.date.split('-').reverse().join('/') : ''}
+                  </div>
+                </a>
+              ))}
+              {actus.length > 0 && (
+                <div style={{ fontSize: 11, opacity: 0.5, marginTop: 8, color: '#fff' }}>
+                  Articles des médias d'origine, via Currents API. Touchez un titre pour lire l'article.
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 

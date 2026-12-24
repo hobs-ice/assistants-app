@@ -575,7 +575,7 @@ app.get('/api/actus', async (req, res) => {
         try { source = new URL(a.url).hostname.replace(/^www\./, ''); } catch (e) {}
         return {
           titre: a.title,
-          description: (a.description || '').slice(0, 220),
+          description: (a.description || '').slice(0, 550),
           url: a.url,
           source,
           date: String(a.published || '').slice(0, 10),
