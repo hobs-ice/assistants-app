@@ -405,13 +405,24 @@ async function wikiGet(params) {
 
 function htmlVersTexte(html) {
   let depth = 0;
+  const titre = (s) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ').trim();
   let t = html
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(style|script)[\s\S]*?<\/\1>/gi, '')
     .replace(/<figure[\s\S]*?<\/figure>/gi, '')
     .replace(/<sup[\s\S]*?<\/sup>/gi, '')
-    .replace(/<h[2-6][^>]*>([\s\S]*?)<\/h[2-6]>/gi, '\n\n**$1**\n')
-    .replace(/<caption[^>]*>([\s\S]*?)<\/caption>/gi, '\n\n**$1**\n')
+    .replace(/<table[\s\S]*?<\/table>/gi, (tbl) => {
+      const ths = [...tbl.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi)].map(m => m[1]);
+      const tds = [...tbl.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(m => m[1]);
+      const cap = tbl.match(/<caption[^>]*>([\s\S]*?)<\/caption>/i);
+      const entete = cap ? '<h4>' + cap[1] + '</h4>' : '';
+      if (ths.length && ths.length === tds.length) {
+        return entete + ths.map((h, i) => '<h5>' + h + '</h5>' + tds[i]).join('');
+      }
+      return tbl;
+    })
+    .replace(/<(h[2-6])[^>]*>([\s\S]*?)<\/\1>/gi, (m, h, inner) => '\n\n**' + titre(inner) + '**\n')
+    .replace(/<caption[^>]*>([\s\S]*?)<\/caption>/gi, (m, inner) => '\n\n**' + titre(inner) + '**\n')
     .replace(/<(\/?)(ul|ol)\b[^>]*>|<li\b[^>]*>/gi, (m, close, list) => {
       if (list) { depth += close ? -1 : 1; return '\n'; }
       return '\n' + '  '.repeat(Math.max(depth - 1, 0)) + '- ';
