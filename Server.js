@@ -525,6 +525,7 @@ app.get('/api/palmares-suggest', async (req, res) => {
     const q = String(req.query.q || '').trim().slice(0, 60);
     if (q.length < 3) return res.json([]);
     const cle = q.toLowerCase();
+    const ttl = (req.query.puce ? 120 : 20) * 60 * 1000;
     const hit = suggestCache.get(cle);
     if (hit && Date.now() - hit.t < 6 * 3600 * 1000) return res.json(hit.data);
     const r = await fetch('https://fr.wikipedia.org/w/rest.php/v1/search/title?limit=30&q=' + encodeURIComponent(q), {
@@ -580,7 +581,7 @@ app.get('/api/actus', async (req, res) => {
     if (!q) return res.status(400).json({ error: 'Sujet manquant' });
     const cle = q.toLowerCase();
     const hit = actusCache.get(cle);
-    if (hit && Date.now() - hit.t < 20 * 60 * 1000) return res.json(hit.data);
+    if (hit && Date.now() - hit.t < hit.ttl) return res.json(hit.data);
     const key = (process.env.CURRENTS_API_KEY || '').trim();
     if (!key) return res.status(500).json({ error: 'Non configuré' });
 
@@ -628,7 +629,7 @@ app.get('/api/actus', async (req, res) => {
           image: a.image && a.image !== 'None' ? a.image : ''
         };
       });
-    actusCache.set(cle, { t: Date.now(), data: articles });
+    actusCache.set(cle, { t: Date.now(), ttl: articles.length ? ttl : 60 * 60 * 1000, data: articles });
     res.json(articles);
   } catch (e) {
     console.error('actus', e.message);

@@ -126,12 +126,12 @@ const [bonnesConsecutives, setBonnesConsecutives] = useState(() => parseInt(loca
     setActuSugg([]);
     setActuOuvert(0);
     try {
-      const r = await fetch('https://assistants-app-production.up.railway.app/api/actus?q=' + encodeURIComponent(q));
+    const r = await fetch('https://assistants-app-production.up.railway.app/api/actus?q=' + encodeURIComponent(q) + (depuisChamp ? '' : '&puce=1'));
       if (!r.ok) throw new Error('indisponible');
       const data = await r.json();
       const liste = Array.isArray(data) ? data : [];
       setActus(liste);
-      if (!liste.length) setActusErreur('Aucun article trouvé pour « ' + q + ' ».');
+      if (!liste.length) setActusErreur('Pas de news pour le moment sur ce sujet. « ' + q + ' ».');
     } catch (e) {
       setActusErreur('⚠️ Actualités indisponibles pour le moment. Réessayez dans un instant.');
     }
