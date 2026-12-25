@@ -554,12 +554,17 @@ const echapRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const MOTS_VIDES = new Set(['de', 'du', 'la', 'le', 'les', 'des', 'et', 'fc', 'the']);
 const REGLE_GOLF = {
   requete: 'golf',
+  requetes: ['golf', 'PGA', 'golfeur', 'Ryder Cup'],
   mots: ['golf', 'pga'],
   exclure: /golfe|volkswagen|\bvw\b|golf (ii|iii|iv|vi|vii|viii|gti|gtd|r|\d+)\b/
 };
 const REGLE_BOXE = { requete: 'boxe', mots: ['boxe', 'boxeur', 'boxeuse', 'boxing'], exclure: /boxing day/ };
 const REGLES_ACTUS = {
   'formule 1': { mots: ['formule 1', 'f1', 'grand prix'] },
+    'football': {
+    requetes: ['Ligue 1', 'Ligue des champions', 'Premier League', 'Liga', 'Bundesliga'],
+    mots: ['ligue 1', 'ligue 2', 'ligue des champions', 'champions league', 'ligue europa', 'europa league', 'premier league', 'liga', 'bundesliga', 'coupe de france']
+  },
   'golfeur pga': REGLE_GOLF,
   'golf': REGLE_GOLF,
   'volleyball': { requete: 'volley', mots: ['volley'] },
@@ -595,14 +600,19 @@ app.get('/api/actus', async (req, res) => {
       return !re || re.test(t);
     };
 
-    const url = 'https://api.currentsapi.services/v1/search?' +
-      new URLSearchParams({ keywords: requete, language: 'fr', apiKey: key });
-    const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error('currents ' + r.status);
-    const d = await r.json();
+       const listeRequetes = (regle && regle.requetes) || [requete];
+    const reponses = await Promise.all(listeRequetes.map(async kw => {
+      const url = 'https://api.currentsapi.services/v1/search?' +
+        new URLSearchParams({ keywords: kw, language: 'fr', apiKey: key });
+      const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error('currents ' + r.status);
+      const d = await r.json();
+      return d.news || [];
+    }));
+    const brut = [].concat(...reponses);
 
     const vus = new Set();
-    const articles = (d.news || [])
+        const articles = brut
       .filter(a => a.title && a.url && pertinent(a) && !vus.has(a.title) && vus.add(a.title))
       .sort((a, b) => String(b.published).localeCompare(String(a.published)))
       .slice(0, 12)
