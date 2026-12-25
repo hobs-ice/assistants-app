@@ -579,7 +579,8 @@ app.get('/api/actus', async (req, res) => {
   try {
     const q = String(req.query.q || '').trim().slice(0, 60);
     if (!q) return res.status(400).json({ error: 'Sujet manquant' });
-    const cle = q.toLowerCase();
+        const cle = q.toLowerCase();
+    const ttl = (req.query.puce ? 120 : 20) * 60 * 1000;
     const hit = actusCache.get(cle);
     if (hit && Date.now() - hit.t < hit.ttl) return res.json(hit.data);
     const key = (process.env.CURRENTS_API_KEY || '').trim();
