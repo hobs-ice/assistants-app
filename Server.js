@@ -549,6 +549,21 @@ app.get('/api/palmares-suggest', async (req, res) => {
 });
 
 const actusCache = new Map();
+const normTxt = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const echapRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const MOTS_VIDES = new Set(['de', 'du', 'la', 'le', 'les', 'des', 'et', 'fc', 'the']);
+const REGLE_GOLF = {
+  requete: 'golf',
+  mots: ['golf', 'pga'],
+  exclure: /golfe|volkswagen|\bvw\b|golf (ii|iii|iv|vi|vii|viii|gti|gtd|r|\d+)\b/
+};
+const REGLES_ACTUS = {
+  'formule 1': { mots: ['formule 1', 'f1', 'grand prix'] },
+  'golfeur pga': REGLE_GOLF,
+  'golf': REGLE_GOLF,
+  'volleyball': { requete: 'volley', mots: ['volley'] },
+  'volley-ball': { requete: 'volley', mots: ['volley'] }
+};
 app.get('/api/actus', async (req, res) => {
   try {
     const q = String(req.query.q || '').trim().slice(0, 60);
@@ -559,15 +574,28 @@ app.get('/api/actus', async (req, res) => {
     const key = (process.env.CURRENTS_API_KEY || '').trim();
     if (!key) return res.status(500).json({ error: 'Non configuré' });
 
+    const regle = REGLES_ACTUS[normTxt(q)] || null;
+    const requete = (regle && regle.requete) || q;
+    const mots = (regle && regle.mots) ||
+      normTxt(q).split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !MOTS_VIDES.has(w));
+    const re = mots.length
+      ? new RegExp('(^|[^a-z0-9])(' + mots.map(echapRe).join('|') + ')')
+      : null;
+    const pertinent = a => {
+      const t = normTxt((a.title || '') + ' ' + (a.description || ''));
+      if (regle && regle.exclure && regle.exclure.test(t)) return false;
+      return !re || re.test(t);
+    };
+
     const url = 'https://api.currentsapi.services/v1/search?' +
-      new URLSearchParams({ keywords: q, language: 'fr', apiKey: key });
+      new URLSearchParams({ keywords: requete, language: 'fr', apiKey: key });
     const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error('currents ' + r.status);
     const d = await r.json();
 
     const vus = new Set();
     const articles = (d.news || [])
-      .filter(a => a.title && a.url && !vus.has(a.title) && vus.add(a.title))
+      .filter(a => a.title && a.url && pertinent(a) && !vus.has(a.title) && vus.add(a.title))
       .sort((a, b) => String(b.published).localeCompare(String(a.published)))
       .slice(0, 12)
       .map(a => {

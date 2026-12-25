@@ -8,14 +8,14 @@ const sportsPopulaires = [
   { id: 'tennis', label: '🎾 Tennis', query: 'Tennis' },
   { id: 'basketball', label: '🏀 Basketball', query: 'Basketball' },
   { id: 'rugby', label: '🏉 Rugby', query: 'Rugby' },
-  { id: 'cycling', label: '🚴 Cyclisme', query: 'Cycling' },
+  { id: 'cycling', label: '🚴 Cyclisme', query: 'cyclisme' },
   { id: 'athletics', label: '🏃 Athlétisme', query: 'Athletics' },
-  { id: 'swimming', label: '🏊 Natation', query: 'Swimming' },
+  { id: 'swimming', label: '🏊 Natation', query: 'natation' },
   { id: 'boxing', label: '🥊 Boxe', query: 'Boxing' },
   { id: 'mma', label: '🥋 MMA', query: 'MMA' },
-  { id: 'formula1', label: '🏎️ F1', query: 'Motorsport' },
+  { id: 'formula1', label: '🏎️ F1', query: 'Formule 1' },
   { id: 'golf', label: '⛳ Golf', query: 'Golfeur PGA' },
-  { id: 'volleyball', label: '🏐 Volleyball', query: 'Volleyball' },
+  { id: 'volleyball', label: '🏐 Volleyball', query: 'Volley-ball' },
 ];
 
 export default function Sport({ onBack }) {
@@ -39,6 +39,7 @@ export default function Sport({ onBack }) {
 const [actusLoading, setActusLoading] = useState(false);
 const [actusErreur, setActusErreur] = useState('');
 const [actuQuery, setActuQuery] = useState('');
+const [actuOuvert, setActuOuvert] = useState(0);
   
   const [quizSport, setQuizSport] = useState('soccer');
 const [quizQuestion, setQuizQuestion] = useState(null);
@@ -118,6 +119,7 @@ const [bonnesConsecutives, setBonnesConsecutives] = useState(() => parseInt(loca
     setActusLoading(true);
     setActusErreur('');
     setActus([]);
+    setActuOuvert(0);
     try {
       const r = await fetch('https://assistants-app-production.up.railway.app/api/actus?q=' + encodeURIComponent(q));
       if (!r.ok) throw new Error('indisponible');
@@ -308,19 +310,33 @@ const verifierQuizSport = (reponse) => {
               <div style={styles.cardTitle}>🗞️ Dernières actualités</div>
               {actusLoading && <div style={{ textAlign: 'center', padding: 12, color: '#fff', opacity: 0.8 }}>⏳ Chargement...</div>}
               {actusErreur && <div style={{ padding: 12, color: '#fff' }}>{actusErreur}</div>}
-              {actus.map((a, i) => (
-                <a key={i} href={a.url} target="_blank" rel="noreferrer"
-                  style={{ display: 'block', textDecoration: 'none', color: '#fff', padding: '12px 0', borderTop: i ? '1px solid rgba(128,128,128,0.25)' : 'none' }}>
-                  <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.35 }}>{a.titre}</div>
-                  {a.description ? <div style={{ fontSize: 13, opacity: 0.75, marginTop: 4, lineHeight: 1.4 }}>{a.description}</div> : null}
-                  <div style={{ fontSize: 12, opacity: 0.6, marginTop: 6 }}>
-                    {a.source}{a.date ? ' · ' + a.date.split('-').reverse().join('/') : ''}
+              {actus.map((a, i) => {
+                const ouvert = actuOuvert === i;
+                return (
+                  <div key={i} onClick={() => setActuOuvert(ouvert ? -1 : i)}
+                    style={{ cursor: 'pointer', color: '#fff', padding: '12px 0', borderTop: i ? '1px solid rgba(128,128,128,0.25)' : 'none' }}>
+                    {ouvert && a.image && a.image !== 'None' ? (
+                      <img src={a.image} alt="" onError={e => { e.target.style.display = 'none'; }}
+                        style={{ width: '100%', maxHeight: 200, objectFit: 'cover', borderRadius: 12, marginBottom: 10 }} />
+                    ) : null}
+                    <div style={{ fontWeight: 700, fontSize: ouvert ? 17 : 15, lineHeight: 1.35 }}>{a.titre}</div>
+                    {ouvert && a.description ? <div style={{ fontSize: 13, opacity: 0.8, marginTop: 6, lineHeight: 1.45 }}>{a.description}</div> : null}
+                                        {ouvert ? (
+                      <a href={a.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}
+                        style={{ display: 'inline-block', marginTop: 8, fontSize: 13, color: '#8ab4ff', textDecoration: 'none' }}>
+                        Lire l'article original sur {a.source} ↗
+                      </a>
+                    ) : null}
+                    <div style={{ fontSize: 12, opacity: 0.6, marginTop: 6 }}>
+                      {a.source}{a.date ? ' · ' + a.date.split('-').reverse().join('/') : ''}
+                      {' · '}{ouvert ? 'Réduire ▴' : 'Lire l\'essentiel ▾'}
+                    </div>
                   </div>
-                </a>
-              ))}
+                );
+              })}
               {actus.length > 0 && (
-                <div style={{ fontSize: 11, opacity: 0.5, marginTop: 8, color: '#fff' }}>
-                  Articles des médias d'origine, via Currents API. Touchez un titre pour lire l'article.
+                                <div style={{ fontSize: 11, opacity: 0.5, marginTop: 8, color: '#fff' }}>
+                  Powered by <a href="https://currentsapi.services" target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>Currents News API</a>. Touchez un titre pour l'ouvrir.
                 </div>
               )}
             </div>
