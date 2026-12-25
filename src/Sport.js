@@ -9,7 +9,7 @@ const sportsPopulaires = [
   { id: 'basketball', label: '🏀 Basketball', query: 'Basketball' },
   { id: 'rugby', label: '🏉 Rugby', query: 'Rugby' },
   { id: 'cycling', label: '🚴 Cyclisme', query: 'cyclisme' },
-  { id: 'athletics', label: '🏃 Athlétisme', query: 'Athletics' },
+  { id: 'athletics', label: '🏃 Athlétisme', query: 'athlétisme' },
   { id: 'swimming', label: '🏊 Natation', query: 'natation' },
   { id: 'boxing', label: '🥊 Boxe', query: 'Boxing' },
   { id: 'mma', label: '🥋 MMA', query: 'MMA' },

@@ -562,7 +562,9 @@ const REGLES_ACTUS = {
   'golfeur pga': REGLE_GOLF,
   'golf': REGLE_GOLF,
   'volleyball': { requete: 'volley', mots: ['volley'] },
-  'volley-ball': { requete: 'volley', mots: ['volley'] }
+  'volley-ball': { requete: 'volley', mots: ['volley'] },
+    'basketball': { requete: 'NBA', mots: ['nba', 'basketball', 'basket-ball', 'euroleague'] },
+  'athletics': { requete: 'athlétisme', mots: ['athletisme', 'athletics'] },
 };
 app.get('/api/actus', async (req, res) => {
   try {
