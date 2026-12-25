@@ -116,12 +116,14 @@ const [bonnesConsecutives, setBonnesConsecutives] = useState(() => parseInt(loca
     }, 300);
     return () => clearTimeout(t);
   }, [searchQuery, titreChoisi]);
-  const chargerActus = async (sujet) => {
+  const chargerActus = async (sujet, depuisChamp) => {
     const q = (sujet || '').trim();
     if (!q) return;
     setActusLoading(true);
     setActusErreur('');
     setActus([]);
+    setActuClub(depuisChamp ? q : '');
+    setActuSugg([]);
     setActuOuvert(0);
     try {
       const r = await fetch('https://assistants-app-production.up.railway.app/api/actus?q=' + encodeURIComponent(q));
@@ -135,6 +137,19 @@ const [bonnesConsecutives, setBonnesConsecutives] = useState(() => parseInt(loca
     }
     setActusLoading(false);
   };
+
+    useEffect(() => {
+    const q = actuQuery.trim();
+    if (q.length < 3 || q === actuTitre) { setActuSugg([]); return; }
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch('https://assistants-app-production.up.railway.app/api/palmares-suggest?q=' + encodeURIComponent(q));
+        const d = await r.json();
+        setActuSugg(Array.isArray(d) ? d : []);
+      } catch (e) { setActuSugg([]); }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [actuQuery, actuTitre]);
 
   useEffect(() => {
     if (section !== 'actu' || actus.length > 0 || actusLoading) return;
@@ -293,19 +308,33 @@ const verifierQuizSport = (reponse) => {
                 </button>
               ))}
             </div>
-            <input style={styles.input}
+                        <input style={styles.input}
               placeholder="Un club ou un sportif (ex: PSG, Nadal, Lakers...)"
               value={actuQuery}
-              onChange={e => setActuQuery(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && chargerActus(actuQuery)} />
-            <button style={styles.searchBtn} onClick={() => chargerActus(actuQuery)} disabled={actusLoading || !actuQuery.trim()}>
+              onChange={e => { setActuQuery(e.target.value); setActuTitre(''); }}
+              onKeyDown={e => e.key === 'Enter' && chargerActus(actuQuery, true)} />
+            {actuSugg.length > 0 && (
+              <div style={{ marginBottom: 10 }}>
+                {actuSugg.map((s, i) => (
+                  <div key={i}
+                    onClick={() => { setActuQuery(s.titre); setActuTitre(s.titre); setActuSugg([]); chargerActus(s.titre, true); }}
+                    style={{ color: '#fff', padding: '10px 4px', borderTop: i ? '1px solid rgba(128,128,128,0.25)' : 'none', cursor: 'pointer' }}>
+                    <div style={{ fontWeight: 700 }}>{s.titre}</div>
+                    <div style={{ fontSize: 12, opacity: 0.7 }}>{s.description}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <button style={styles.searchBtn} onClick={() => chargerActus(actuQuery, true)} disabled={actusLoading || !actuQuery.trim()}>
               {actusLoading ? '⏳ Chargement...' : '🔍 Voir les actus'}
             </button>
-            <a href={`https://www.google.com/search?q=${encodeURIComponent((actuQuery.trim() || sportsPopulaires.find(s => s.id === sportSelec)?.query || '') + ' résultats matchs')}`}
-              target="_blank" rel="noreferrer"
-              style={{ ...styles.searchBtn, display: 'block', textAlign: 'center', textDecoration: 'none', marginTop: 8, background: 'linear-gradient(135deg, #4285f4, #1a4fd6)' }}>
-              🔵 Résultats en direct (Google)
-            </a>
+            {actuClub ? (
+              <a href={`https://www.google.com/search?q=${encodeURIComponent(actuClub + ' résultats matchs')}`}
+                target="_blank" rel="noreferrer"
+                style={{ ...styles.searchBtn, display: 'block', textAlign: 'center', textDecoration: 'none', marginTop: 8, background: 'linear-gradient(135deg, #4285f4, #1a4fd6)' }}>
+                🔵 Résultats en direct (Google)
+              </a>
+            ) : null}
           </div>
 
           {(actus.length > 0 || actusErreur || actusLoading) && (
@@ -381,11 +410,7 @@ const verifierQuizSport = (reponse) => {
                 <Reponse texte={equipeResult.palmares} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
-                <a href={`https://www.google.com/search?q=${encodeURIComponent(equipeResult.nom)}+palmarès`}
-                  target="_blank" rel="noreferrer"
-                  style={{ ...styles.searchBtn, textDecoration: 'none', textAlign: 'center', background: 'linear-gradient(135deg, #4285f4, #1a4fd6)' }}>
-                  🔵 Plus sur Google
-                </a>
+                
               </div>
             </div>
           )}

@@ -557,6 +557,7 @@ const REGLE_GOLF = {
   mots: ['golf', 'pga'],
   exclure: /golfe|volkswagen|\bvw\b|golf (ii|iii|iv|vi|vii|viii|gti|gtd|r|\d+)\b/
 };
+const REGLE_BOXE = { requete: 'boxe', mots: ['boxe', 'boxeur', 'boxeuse', 'boxing'], exclure: /boxing day/ };
 const REGLES_ACTUS = {
   'formule 1': { mots: ['formule 1', 'f1', 'grand prix'] },
   'golfeur pga': REGLE_GOLF,
@@ -565,8 +566,8 @@ const REGLES_ACTUS = {
   'volley-ball': { requete: 'volley', mots: ['volley'] },
   'basketball': { requete: 'NBA', mots: ['nba', 'basketball', 'basket-ball', 'euroleague'] },
   'athletics': { requete: 'athlétisme', mots: ['athletisme', 'athletics'] },
-  'boxe': { mots: ['boxe', 'boxeur', 'boxeuse', 'boxing'], exclure: /boxing day/ },
-    'boxing': { requete: 'boxe', mots: ['boxe', 'boxeur', 'boxeuse', 'boxing'], exclure: /boxing day/ }
+  'boxe': REGLE_BOXE,
+  'boxing': REGLE_BOXE
 };
 app.get('/api/actus', async (req, res) => {
   try {
@@ -579,10 +580,15 @@ app.get('/api/actus', async (req, res) => {
     if (!key) return res.status(500).json({ error: 'Non configuré' });
 
     const regle = REGLES_ACTUS[normTxt(q)] || null;
-    const requete = (regle && regle.requete) || q;
+    const qNet = q.replace(/\(.*?\)/g, '')
+      .replace(/\b(football club|club de f[uú]tbol|f[uú]tbol club)\b/gi, '')
+      .replace(/\s+/g, ' ').trim() || q;
+    const requete = (regle && regle.requete) || qNet;
     const mots = (regle && regle.mots) ||
-      normTxt(q).split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !MOTS_VIDES.has(w));
-    
+      normTxt(qNet).split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !MOTS_VIDES.has(w));
+    const re = mots.length
+      ? new RegExp('(^|[^a-z0-9])(' + mots.map(m => echapRe(m) + (m.length <= 3 ? '(?![a-z0-9])' : '')).join('|') + ')')
+      : null;
     const pertinent = a => {
       const t = normTxt((a.title || '') + ' ' + (a.description || ''));
       if (regle && regle.exclure && regle.exclure.test(t)) return false;
