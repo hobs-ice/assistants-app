@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 
 
 const sportsPopulaires = [
-  { id: 'soccer', label: '⚽ Football', query: 'Soccer' },
+  { id: 'soccer', label: '⚽ Football', query: 'football' },
   { id: 'tennis', label: '🎾 Tennis', query: 'Tennis' },
   { id: 'basketball', label: '🏀 Basketball', query: 'Basketball' },
   { id: 'rugby', label: '🏉 Rugby', query: 'Rugby' },
