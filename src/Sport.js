@@ -11,7 +11,7 @@ const sportsPopulaires = [
   { id: 'cycling', label: '🚴 Cyclisme', query: 'cyclisme' },
   { id: 'athletics', label: '🏃 Athlétisme', query: 'athlétisme' },
   { id: 'swimming', label: '🏊 Natation', query: 'natation' },
-  { id: 'boxing', label: '🥊 Boxe', query: 'Boxing' },
+  { id: 'boxing', label: '🥊 Boxe', query: 'Boxe' },
   { id: 'mma', label: '🥋 MMA', query: 'MMA' },
   { id: 'formula1', label: '🏎️ F1', query: 'Formule 1' },
   { id: 'golf', label: '⛳ Golf', query: 'Golfeur PGA' },

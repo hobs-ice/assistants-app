@@ -565,7 +565,8 @@ const REGLES_ACTUS = {
   'volley-ball': { requete: 'volley', mots: ['volley'] },
   'basketball': { requete: 'NBA', mots: ['nba', 'basketball', 'basket-ball', 'euroleague'] },
   'athletics': { requete: 'athlétisme', mots: ['athletisme', 'athletics'] },
-  'boxe': { mots: ['boxe', 'boxeur', 'boxeuse', 'boxing'], exclure: /boxing day/ }
+  'boxe': { mots: ['boxe', 'boxeur', 'boxeuse', 'boxing'], exclure: /boxing day/ },
+    'boxing': { requete: 'boxe', mots: ['boxe', 'boxeur', 'boxeuse', 'boxing'], exclure: /boxing day/ }
 };
 app.get('/api/actus', async (req, res) => {
   try {
