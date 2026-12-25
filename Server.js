@@ -582,9 +582,7 @@ app.get('/api/actus', async (req, res) => {
     const requete = (regle && regle.requete) || q;
     const mots = (regle && regle.mots) ||
       normTxt(q).split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !MOTS_VIDES.has(w));
-    const re = mots.length
-      ? new RegExp('(^|[^a-z0-9])(' + mots.map(echapRe).join('|') + ')')
-      : null;
+    
     const pertinent = a => {
       const t = normTxt((a.title || '') + ' ' + (a.description || ''));
       if (regle && regle.exclure && regle.exclure.test(t)) return false;

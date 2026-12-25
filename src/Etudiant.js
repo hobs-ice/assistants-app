@@ -493,8 +493,8 @@ IMPORTANT : rappelle toujours qu'un professionnel peut aider si la situation est
       {[
         { label: '📞 Nightline — Écoute étudiante', numero: '0800 235 236', desc: 'Gratuit, anonyme, par des étudiants', lien: 'https://www.nightline.fr' },
         { label: '📞 3114 — Prévention suicide', numero: '3114', desc: 'Numéro national, 24h/24', lien: 'tel:3114' },
-        { label: '🏥 BAPU — Soin psy étudiant', numero: '', desc: 'Consultation psychologique gratuite', lien: 'https://www.etudiant.gouv.fr/fr/sante-et-social-1#sante-mentale' },
-        { label: '💰 Aide d\'urgence CROUS', numero: '', desc: 'Aide financière exceptionnelle', lien: 'https://www.messervices.etudiant.gouv.fr' },
+        { label: '🏥 BAPU — Soin psy étudiant', numero: '', desc: 'Consultation psychologique gratuite', lien: 'https://www.etudiant.gouv.fr/fr/sante-psy-etudiant-les-rdv-psy-gratuits-2350' },
+        { label: '💰 Aide d\'urgence', numero: '', desc: 'Aide financière', lien: 'https://www.etudiant.gouv.fr/fr/vos-aides-financieres-1896' },
       ].map((r, i) => (
         <a key={i} href={r.lien} target="_blank" rel="noreferrer"
           style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.05)', borderRadius: 10, padding: '12px 14px', marginBottom: 8, textDecoration: 'none' }}>

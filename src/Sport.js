@@ -40,6 +40,9 @@ const [actusLoading, setActusLoading] = useState(false);
 const [actusErreur, setActusErreur] = useState('');
 const [actuQuery, setActuQuery] = useState('');
 const [actuOuvert, setActuOuvert] = useState(0);
+const [actuSugg, setActuSugg] = useState([]);
+const [actuTitre, setActuTitre] = useState('');
+const [actuClub, setActuClub] = useState('');
   
   const [quizSport, setQuizSport] = useState('soccer');
 const [quizQuestion, setQuizQuestion] = useState(null);
