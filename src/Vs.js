@@ -1,0 +1,281 @@
+// Écran « VS » : podium de 3 joueurs selon tes coefficients et tes chiffres.
+// Données : src/vsData.json (généré par `npm run vs-data`). Calcul 100 % dans le code.
+import React, { useMemo, useState } from 'react';
+import DATA from './vsData.json';
+
+const POSTES = [
+  { id: 'offensif', label: '⚔️ Offensif' },
+  { id: 'defensif', label: '🛡️ Défensif' },
+  { id: 'gardien', label: '🧤 Gardien' },
+];
+const MEDAILLES = ['🥇', '🥈', '🥉'];
+const COULEURS = ['#4f8cff', '#e0702b', '#2fa36b', '#a45be0', '#d6a21c', '#d6486b'];
+
+const initiales = (nom) => {
+  const m = String(nom).replace(/\(.*?\)/g, '').trim().split(/\s+/);
+  return ((m[0]?.[0] || '') + (m.length > 1 ? m[m.length - 1][0] : '')).toUpperCase();
+};
+const couleur = (nom) => COULEURS[[...String(nom)].reduce((a, c) => a + c.charCodeAt(0), 0) % COULEURS.length];
+const enTexte = (n) => (n === null || n === undefined ? '' : String(n).replace('.', ','));
+const enNombre = (s) => {
+  if (s === undefined || s === null || String(s).trim() === '') return null;
+  const n = parseFloat(String(s).replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+};
+const fr1 = (n) => n.toFixed(1).replace('.', ',');
+
+function Rond({ nom, drapeau, taille = 40 }) {
+  return (
+    <div style={{ position: 'relative', width: taille, height: taille, flex: '0 0 auto' }}>
+      <div style={{ width: taille, height: taille, borderRadius: '50%', background: couleur(nom), color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: taille * 0.38 }}>
+        {initiales(nom)}
+      </div>
+      <div style={{ position: 'absolute', right: -4, bottom: -4, fontSize: taille * 0.42, lineHeight: 1 }}>{drapeau}</div>
+    </div>
+  );
+}
+
+// Calcul : pour chaque critère, le meilleur des joueurs comparés = 100 %, les autres proportionnels, × coefficient.
+export function calculerPodium(joueurs, criteres, coefs, valeurs) {
+  const lignes = joueurs.map(() => ({ total: 0, detail: {} }));
+  const ignores = [];
+  let sommeCoefs = 0;
+  criteres.forEach((c) => {
+    const coef = coefs[c.key] ?? 0;
+    if (coef <= 0) return;
+    const v = joueurs.map((_, i) => valeurs[i][c.key]);
+    if (v.some((x) => x === null || x === undefined)) { ignores.push(c.label); return; }
+    const max = Math.max(...v), min = Math.min(...v);
+    sommeCoefs += coef;
+    v.forEach((x, i) => {
+      let pct;
+      if (c.bas) pct = x === min ? 1 : min === 0 ? 0 : min / x;
+      else pct = max <= 0 ? 0 : x / max;
+      const pts = coef * pct * 100;
+      lignes[i].total += pts;
+      lignes[i].detail[c.key] = { pct: pct * 100, pts };
+    });
+  });
+  lignes.forEach((l) => { l.score = sommeCoefs > 0 ? l.total / sommeCoefs : 0; });
+  lignes.forEach((l) => { l.rang = 1 + lignes.filter((o) => o.score > l.score + 1e-9).length; });
+  return { lignes, ignores, sommeCoefs };
+}
+
+const S = {
+  carte: { border: '1px solid rgba(255,255,255,0.18)', borderRadius: 12, padding: 12, marginBottom: 10, background: 'rgba(255,255,255,0.05)', color: '#fff' },
+  bouton: (actif, off) => ({ padding: '8px 12px', borderRadius: 10, border: '1px solid rgba(128,128,128,0.45)', background: actif ? '#e8445a' : 'rgba(255,255,255,0.06)', color: '#fff', fontWeight: 600, fontSize: 14, opacity: off ? 0.45 : 1, cursor: off ? 'default' : 'pointer' }),
+  champ: { width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.06)', color: '#fff', fontSize: 16 },
+  petit: { fontSize: 12, color: 'rgba(255,255,255,0.7)' },
+};
+
+export default function Vs({ getComment }) {
+  const [etape, setEtape] = useState(1);
+  const [mode, setMode] = useState('alltime'); // 'alltime' ou 'saison'
+  const [saisonId, setSaisonId] = useState(DATA.saisons[0]?.id || '');
+  const [poste, setPoste] = useState('offensif');
+  const [recherche, setRecherche] = useState('');
+  const [choix, setChoix] = useState([]); // identifiants
+  const [libres, setLibres] = useState([]); // joueurs libres
+  const [formLibre, setFormLibre] = useState(null);
+  const [coefs, setCoefs] = useState({});
+  const [saisies, setSaisies] = useState({}); // { idJoueur: { cle: "texte" } }
+  const [commentaire, setCommentaire] = useState({ etat: 'rien', texte: '' });
+
+  const source = mode === 'alltime' ? DATA.alltime : DATA.saisons.find((s) => s.id === saisonId) || DATA.saisons[0];
+  const criteres = source ? source.criteres[poste] : [];
+  const contexte = `${mode === 'alltime' ? 'at' : saisonId}|${poste}`;
+
+  const base = useMemo(() => (source ? source.joueurs[poste] : []).map((j) => ({ ...j, id: `${contexte}|${j.nom}` })), [source, poste, contexte]);
+  const tous = useMemo(() => [...base, ...libres.filter((l) => l.contexte === contexte)], [base, libres, contexte]);
+  const joueursChoisis = choix.map((id) => tous.find((j) => j.id === id)).filter(Boolean);
+  const visibles = tous.filter((j) => j.nom.toLowerCase().includes(recherche.toLowerCase()));
+
+  const changerContexte = (fn) => { fn(); setChoix([]); setEtape(1); setCommentaire({ etat: 'rien', texte: '' }); };
+  const basculer = (id) => setChoix((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= 3 ? c : [...c, id]));
+
+  const valeurTexte = (j, cle) => {
+    const s = saisies[j.id]?.[cle];
+    return s !== undefined ? s : enTexte(j.valeurs[cle]);
+  };
+  const modifiee = (j, cle) => saisies[j.id]?.[cle] !== undefined && enNombre(saisies[j.id][cle]) !== (j.valeurs[cle] ?? null);
+  const saisir = (j, cle, texte) => setSaisies((s) => ({ ...s, [j.id]: { ...(s[j.id] || {}), [cle]: texte } }));
+  const valeursChoisies = joueursChoisis.map((j) => Object.fromEntries(criteres.map((c) => [c.key, enNombre(valeurTexte(j, c.key))])));
+  const coefDe = (cle) => coefs[`${contexte}|${cle}`] ?? 1;
+
+  const ajouterLibre = () => {
+    const nom = (formLibre?.nom || '').trim();
+    if (!nom) return;
+    const id = `${contexte}|libre|${Date.now()}`;
+    setLibres((l) => [...l, { id, contexte, nom, drapeau: (formLibre.drapeau || '').trim() || '🏳️', source: null, doute: null, libre: true, valeurs: Object.fromEntries(criteres.map((c) => [c.key, null])) }]);
+    setChoix((c) => (c.length < 3 ? [...c, id] : c));
+    setFormLibre(null);
+  };
+
+  const resultat = etape === 3 ? calculerPodium(joueursChoisis, criteres, Object.fromEntries(criteres.map((c) => [c.key, coefDe(c.key)])), valeursChoisies) : null;
+  const classes = resultat ? joueursChoisis.map((j, i) => ({ j, i, ...resultat.lignes[i] })).sort((a, b) => b.score - a.score) : [];
+
+  const demanderCommentaire = async () => {
+    if (!getComment) return;
+    setCommentaire({ etat: 'charge', texte: '' });
+    const lignes = classes.map((c) => `${c.rang}. ${c.j.nom} : ${fr1(c.score)}/100`).join('\n');
+    const prompt = `Voici le classement d'un VS de football (${mode === 'alltime' ? 'All Time' : 'saison ' + saisonId}, poste : ${poste}), calculé par l'application selon les coefficients et les chiffres de l'utilisateur :\n${lignes}\nÉcris un commentaire de 4 phrases maximum, en français, sur ce podium. Ne recalcule rien, ne change pas le classement, n'invente aucun chiffre.`;
+    try { setCommentaire({ etat: 'ok', texte: await getComment(prompt) }); } catch (e) { setCommentaire({ etat: 'erreur', texte: "Le commentaire n'a pas pu être généré." }); }
+  };
+
+  // ---------------- Écran 1 : choix ----------------
+  const ecran1 = (
+    <div>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
+        <button style={S.bouton(mode === 'alltime')} onClick={() => changerContexte(() => setMode('alltime'))}>All Time</button>
+        <button style={S.bouton(mode === 'saison', !DATA.saisons.length)} onClick={() => DATA.saisons.length && changerContexte(() => setMode('saison'))}>Saison</button>
+        {mode === 'saison' && (
+          <select value={saisonId} onChange={(e) => changerContexte(() => setSaisonId(e.target.value))} style={{ ...S.champ, width: 'auto', fontSize: 14, background: '#1b1f3a' }}>
+            {DATA.saisons.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+          </select>
+        )}
+      </div>
+      <div style={{ display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
+        {POSTES.map((p) => <button key={p.id} style={S.bouton(poste === p.id)} onClick={() => changerContexte(() => setPoste(p.id))}>{p.label}</button>)}
+      </div>
+      <div style={{ ...S.petit, marginBottom: 6 }}>
+        {mode === 'alltime' ? 'All Time : chiffres de carrière, les joueurs en activité évoluent.' : `${source.label} (août à juin).`} Milieux = offensif.
+      </div>
+      <input style={{ ...S.champ, marginBottom: 8 }} placeholder="🔎 Rechercher un joueur" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+      <div style={{ ...S.carte, padding: 0, maxHeight: 280, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
+        {visibles.length === 0 && <div style={{ padding: 12, ...S.petit }}>Aucun joueur. Ajoute un joueur libre ci-dessous.</div>}
+        {visibles.map((j) => {
+          const pris = choix.includes(j.id);
+          return (
+            <div key={j.id} onClick={() => basculer(j.id)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderBottom: '1px solid rgba(128,128,128,0.2)', background: pris ? 'rgba(232,68,90,0.22)' : 'transparent', cursor: 'pointer' }}>
+              <Rond nom={j.nom} drapeau={j.drapeau} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 600 }}>{j.nom}</div>
+                <div style={S.petit}>{j.libre ? 'Joueur libre' : j.club || ''}</div>
+              </div>
+              <div style={{ fontSize: 20 }}>{pris ? '✅' : '⬜'}</div>
+            </div>
+          );
+        })}
+      </div>
+      {formLibre ? (
+        <div style={S.carte}>
+          <input style={{ ...S.champ, marginBottom: 8 }} placeholder="Nom du joueur" value={formLibre.nom || ''} onChange={(e) => setFormLibre({ ...formLibre, nom: e.target.value })} />
+          <input style={{ ...S.champ, marginBottom: 8 }} placeholder="Drapeau (emoji, facultatif) ex. 🇫🇷" value={formLibre.drapeau || ''} onChange={(e) => setFormLibre({ ...formLibre, drapeau: e.target.value })} />
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button style={S.bouton(true)} onClick={ajouterLibre}>Ajouter</button>
+            <button style={S.bouton(false)} onClick={() => setFormLibre(null)}>Annuler</button>
+          </div>
+          <div style={{ ...S.petit, marginTop: 6 }}>Tu saisiras ses chiffres à l'étape suivante.</div>
+        </div>
+      ) : (
+        <button style={{ ...S.bouton(false), marginBottom: 10 }} onClick={() => setFormLibre({})}>➕ Joueur libre</button>
+      )}
+      <div style={{ marginBottom: 10, fontWeight: 600 }}>
+        Choisis 2 ou 3 joueurs ({choix.length}/3) {joueursChoisis.map((j) => <span key={j.id} style={{ marginLeft: 6 }}>{j.drapeau}</span>)}
+      </div>
+      <button style={{ ...S.bouton(true, choix.length < 2), width: '100%' }} disabled={choix.length < 2} onClick={() => setEtape(2)}>Continuer</button>
+    </div>
+  );
+
+  // ---------------- Écran 2 : chiffres et coefficients ----------------
+  const ecran2 = (
+    <div>
+      <div style={{ ...S.petit, marginBottom: 8 }}>
+        Chiffres indicatifs au {source.date}, modifiables : mets les tiens. Case vide = critère ignoré pour tous les joueurs. Coefficient 0 = critère désactivé.
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 10, justifyContent: 'space-around' }}>
+        {joueursChoisis.map((j) => (
+          <div key={j.id} style={{ textAlign: 'center', width: `${100 / joueursChoisis.length}%` }}>
+            <div style={{ display: 'flex', justifyContent: 'center' }}><Rond nom={j.nom} drapeau={j.drapeau} taille={44} /></div>
+            <div style={{ fontSize: 12, fontWeight: 600, marginTop: 4 }}>{j.nom}</div>
+          </div>
+        ))}
+      </div>
+      {criteres.map((c) => (
+        <div key={c.key} style={S.carte}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+            <div style={{ fontWeight: 600, fontSize: 14 }}>{c.label}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>Coef</div>
+              <div style={{ display: 'flex', gap: 4 }}>
+                {[0, 1, 2, 3].map((n) => (
+                  <button key={n} onClick={() => setCoefs((x) => ({ ...x, [`${contexte}|${c.key}`]: n }))} style={{ ...S.bouton(coefDe(c.key) === n), padding: '6px 10px' }}>{n}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {joueursChoisis.map((j) => (
+              <div key={j.id} style={{ width: `${100 / joueursChoisis.length}%` }}>
+                <input style={{ ...S.champ, textAlign: 'center', borderColor: modifiee(j, c.key) ? '#e0702b' : undefined, opacity: coefDe(c.key) === 0 ? 0.5 : 1 }} inputMode="decimal" placeholder="—" value={valeurTexte(j, c.key)} onChange={(e) => saisir(j, c.key, e.target.value)} />
+                {modifiee(j, c.key) && <div style={{ fontSize: 11, color: '#e0702b', textAlign: 'center' }}>modifié</div>}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      {joueursChoisis.filter((j) => j.doute || j.source).map((j) => (
+        <details key={j.id} style={{ ...S.petit, marginBottom: 6 }}>
+          <summary>ℹ️ {j.nom} : source et points à vérifier</summary>
+          {j.source && <div><a href={j.source} target="_blank" rel="noreferrer" style={{ color: '#8fb4ff' }}>Page Wikipédia</a></div>}
+          {j.doute && <div style={{ marginTop: 4 }}>{j.doute}</div>}
+        </details>
+      ))}
+      <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+        <button style={S.bouton(false)} onClick={() => setEtape(1)}>← Retour</button>
+        <button style={S.bouton(false)} onClick={() => setSaisies((s) => { const n = { ...s }; joueursChoisis.forEach((j) => delete n[j.id]); return n; })}>Réinitialiser</button>
+        <button style={{ ...S.bouton(true), flex: 1 }} onClick={() => { setCommentaire({ etat: 'rien', texte: '' }); setEtape(3); }}>Voir le podium</button>
+      </div>
+    </div>
+  );
+
+  // ---------------- Écran 3 : podium ----------------
+  const ecran3 = resultat && (
+    <div>
+      <div style={{ ...S.petit, marginBottom: 8 }}>{joueursChoisis.length === 2 ? 'Duel' : 'Podium'} selon vos coefficients, résultat basé sur vos chiffres.</div>
+      {resultat.sommeCoefs === 0 ? (
+        <div style={S.carte}>Aucun critère exploitable : mets un coefficient supérieur à 0 et remplis les 3 cases du critère.</div>
+      ) : (
+        classes.map((c) => (
+          <div key={c.j.id} style={{ ...S.carte, display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ fontSize: 30 }}>{MEDAILLES[c.rang - 1]}</div>
+            <Rond nom={c.j.nom} drapeau={c.j.drapeau} taille={46} />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 700 }}>{c.j.nom}</div>
+              <div style={S.petit}>{fr1(c.score)} / 100{classes.filter((o) => o.rang === c.rang).length > 1 ? ' · égalité' : ''}</div>
+            </div>
+          </div>
+        ))
+      )}
+      {resultat.ignores.length > 0 && <div style={{ ...S.petit, marginBottom: 8 }}>⚠️ Critères ignorés (case vide) : {resultat.ignores.join(', ')}.</div>}
+      <details style={S.carte}>
+        <summary style={{ fontWeight: 600 }}>Détail des points</summary>
+        <div style={{ ...S.petit, margin: '6px 0' }}>Pour chaque critère : le meilleur des joueurs comparés = 100 %, les autres au prorata, multiplié par le coefficient. Score = total divisé par la somme des coefficients utilisés.</div>
+        {criteres.filter((c) => coefDe(c.key) > 0).map((c) => (
+          <div key={c.key} style={{ marginBottom: 8, fontSize: 13 }}>
+            <div style={{ fontWeight: 600 }}>{c.label} (coef {coefDe(c.key)})</div>
+            {classes.map((x) => {
+              const d = x.detail[c.key];
+              return <div key={x.j.id}>{x.j.drapeau} {x.j.nom} : {enTexte(valeursChoisies[x.i][c.key]) || '—'}{d ? ` → ${Math.round(d.pct)} % → ${fr1(d.pts)} pts` : ' → ignoré'}</div>;
+            })}
+          </div>
+        ))}
+      </details>
+      {getComment && (
+        <div style={S.carte}>
+          {commentaire.etat === 'rien' && <button style={S.bouton(false)} onClick={demanderCommentaire}>💬 Commentaire de l'IA</button>}
+          {commentaire.etat === 'charge' && <div>Écriture du commentaire…</div>}
+          {(commentaire.etat === 'ok' || commentaire.etat === 'erreur') && <div style={{ whiteSpace: 'pre-wrap' }}>{commentaire.texte}</div>}
+          <div style={{ ...S.petit, marginTop: 6 }}>L'IA commente seulement : le classement est calculé par l'application.</div>
+        </div>
+      )}
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button style={S.bouton(false)} onClick={() => setEtape(2)}>← Modifier</button>
+        <button style={{ ...S.bouton(true), flex: 1 }} onClick={() => { setChoix([]); setEtape(1); }}>Nouveau VS</button>
+      </div>
+    </div>
+  );
+
+  if (!source) return <div style={{ padding: 12 }}>Données VS indisponibles.</div>;
+  return <div style={{ padding: 4, color: '#fff' }}>{etape === 1 ? ecran1 : etape === 2 ? ecran2 : ecran3}</div>;
+}

@@ -637,4 +637,70 @@ app.get('/api/actus', async (req, res) => {
     res.status(500).json({ error: 'Indisponible' });
   }
 });
+
+// ===== VS : texte Wikipédia d'un joueur (à coller dans Server.js, avant app.listen) =====
+// Renvoie l'encadré, la carrière internationale, les statistiques et les honneurs de la page Wikipédia (en).
+// Le serveur ne fait aucune analyse : l'application demande ensuite à l'IA d'extraire les chiffres.
+function vsExtraireTexte(wikitext) {
+  const wt = String(wikitext)
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<ref[^>]*\/>/g, '')
+    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '');
+  const coupe = (re, max) => {
+    const m = re.exec(wt);
+    return m ? wt.slice(m.index, m.index + max) : '';
+  };
+  return [
+    '--- ENCADRÉ / DÉBUT DE PAGE ---\n' + wt.slice(0, 6000),
+    coupe(/={2,3}\s*International career\s*={2,3}/i, 5000),
+    coupe(/={2,3}\s*Career statistics\s*={2,3}/i, 14000),
+    coupe(/={2,3}\s*Honou?rs\s*={2,3}/i, 9000),
+  ].filter(Boolean).join('\n\n');
+}
+
+const vsWikiCache = new Map(); // nom -> { t, v }
+const vsWikiLimite = new Map(); // ip -> { debut, n }
+
+app.get('/api/vs-wiki', async (req, res) => {
+  try {
+    // limite simple : 30 recherches par heure et par adresse
+    const ip = String(req.headers['x-forwarded-for'] || req.ip || 'inconnu').split(',')[0].trim();
+    const lim = vsWikiLimite.get(ip);
+    if (!lim || Date.now() - lim.debut > 3600000) vsWikiLimite.set(ip, { debut: Date.now(), n: 1 });
+    else if (++lim.n > 30) return res.status(429).json({ erreur: 'trop de recherches, réessaie plus tard' });
+
+    const nom = String(req.query.nom || '').trim();
+    if (nom.length < 2 || nom.length > 60 || /https?:|[<>{}]/.test(nom)) return res.status(400).json({ erreur: 'nom invalide' });
+
+    const cle = nom.toLowerCase();
+    const enCache = vsWikiCache.get(cle);
+    if (enCache && Date.now() - enCache.t < 24 * 3600 * 1000) return res.json(enCache.v);
+
+    const entetes = { 'User-Agent': 'MacAlfer/1.0 (app mobile; contact via App Store)', Accept: 'application/json' };
+    const base = 'https://en.wikipedia.org/w/api.php';
+    const get = (url) => fetch(url, { headers: entetes, signal: AbortSignal.timeout(8000) }).then((r) => r.json());
+
+    const rech = await get(`${base}?action=query&list=search&srsearch=${encodeURIComponent(nom + ' association football player')}&srlimit=5&format=json`);
+    const resultats = (rech.query && rech.query.search) || [];
+    const choisi = resultats.find((x) => /football/i.test(x.title + ' ' + x.snippet)) || resultats[0];
+    if (!choisi) return res.status(404).json({ erreur: 'joueur introuvable' });
+
+    const page = await get(`${base}?action=parse&page=${encodeURIComponent(choisi.title)}&prop=wikitext&redirects=1&format=json&formatversion=2`);
+    const wikitext = page.parse && page.parse.wikitext;
+    if (!wikitext) return res.status(404).json({ erreur: 'page introuvable' });
+
+    const v = {
+      titre: choisi.title,
+      url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(choisi.title.replace(/ /g, '_')),
+      texte: vsExtraireTexte(wikitext),
+      date: new Date().toISOString().slice(0, 10),
+    };
+    vsWikiCache.set(cle, { t: Date.now(), v });
+    res.json(v);
+  } catch (e) {
+    res.status(500).json({ erreur: 'recherche impossible' });
+  }
+});
+// ===== fin VS =====
+
 app.listen(PORT, () => console.log(`Serveur démarré sur le port ${PORT}`));

@@ -1,5 +1,18 @@
 import Reponse from './Reponse';
 import React, { useState, useEffect } from 'react';
+import Vs from './Vs';
+
+async function commentaireVs(prompt) {
+  const response = await fetch('https://assistants-app-production.up.railway.app/api/claude', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: [{ role: 'user', content: prompt }] })
+  });
+  const data = await response.json();
+  const texte = (data.content && data.content[0] && data.content[0].text) || data.reply || data.text || data.message || data.response;
+  if (!texte) throw new Error('Réponse vide');
+  return texte;
+}
 
 
 
@@ -284,6 +297,7 @@ const verifierQuizSport = (reponse) => {
           { id: 'palmares', label: '🎖️ Palmarès' },
           { id: 'conseil', label: '🎯 Mon sport' },
           { id: 'coach', label: '👨‍🏫 Coach' },
+          { id: 'vs', label: '⚔️ VS' },
           { id: 'quiz', label: '🎯 Quiz' }
         ].map(s => (
           <button key={s.id} onClick={() => setSection(s.id)}
@@ -490,7 +504,7 @@ const verifierQuizSport = (reponse) => {
         </div>
       )}
       {/* QUIZ SPORT */}
-{section === 'quiz' && (
+{section === 'quiz' && ( 
   <div>
     <div style={styles.card}>
       <div style={styles.cardTitle}>🎯 Quiz Sport</div>
@@ -568,6 +582,7 @@ const verifierQuizSport = (reponse) => {
     )}
   </div>
 )}
+{section === 'vs' && <Vs getComment={commentaireVs} />}
 
 
     </div>

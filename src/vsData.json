@@ -1,0 +1,1235 @@
+{
+ "genere": "2026-12-25",
+ "alltime": {
+  "date": "26/12/2026",
+  "criteres": {
+   "offensif": [
+    {
+     "key": "buts",
+     "label": "Buts en carrière",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "passes",
+     "label": "Passes décisives",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "trophees_clubs",
+     "label": "Trophées de clubs",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "trophees_sel",
+     "label": "Autres trophées de sélection (hors Coupe du monde)",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "coupe_monde",
+     "label": "Coupes du monde gagnées",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "titres",
+     "label": "Titres de meilleur joueur (continent + championnat)",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "buts_match",
+     "label": "Buts par match",
+     "bas": false,
+     "decimales": 2
+    }
+   ],
+   "defensif": [
+    {
+     "key": "selections",
+     "label": "Sélections",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "matchs",
+     "label": "Matchs de carrière",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "buts",
+     "label": "Buts en carrière",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "trophees_clubs",
+     "label": "Trophées de clubs",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "trophees_sel",
+     "label": "Autres trophées de sélection (hors Coupe du monde)",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "coupe_monde",
+     "label": "Coupes du monde gagnées",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "titres",
+     "label": "Titres de meilleur défenseur / joueur",
+     "bas": false,
+     "decimales": 0
+    }
+   ],
+   "gardien": [
+    {
+     "key": "selections",
+     "label": "Sélections",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "matchs",
+     "label": "Matchs de carrière",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "clean_sheets",
+     "label": "Matchs sans encaisser (clean sheets)",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "trophees_clubs",
+     "label": "Trophées de clubs",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "trophees_sel",
+     "label": "Autres trophées de sélection (hors Coupe du monde)",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "coupe_monde",
+     "label": "Coupes du monde gagnées",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "titres",
+     "label": "Titres de meilleur gardien",
+     "bas": false,
+     "decimales": 0
+    }
+   ]
+  },
+  "joueurs": {
+   "offensif": [
+    {
+     "nom": "Lionel Messi",
+     "drapeau": "🇦🇷",
+     "source": "https://en.wikipedia.org/wiki/Lionel_Messi",
+     "doute": null,
+     "valeurs": {
+      "buts": 930,
+      "passes": 420,
+      "trophees_clubs": 41,
+      "trophees_sel": 3,
+      "coupe_monde": 1,
+      "titres": 3,
+      "buts_match": 0.809
+     }
+    },
+    {
+     "nom": "Cristiano Ronaldo",
+     "drapeau": "🇵🇹",
+     "source": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+     "doute": null,
+     "valeurs": {
+      "buts": 970,
+      "passes": null,
+      "trophees_clubs": 33,
+      "trophees_sel": 3,
+      "coupe_monde": 0,
+      "titres": 7,
+      "buts_match": 0.746
+     }
+    },
+    {
+     "nom": "Pelé",
+     "drapeau": "🇧🇷",
+     "source": "https://en.wikipedia.org/wiki/Pel%C3%A9",
+     "doute": null,
+     "valeurs": {
+      "buts": 775,
+      "passes": null,
+      "trophees_clubs": 26,
+      "trophees_sel": 0,
+      "coupe_monde": 3,
+      "titres": 2,
+      "buts_match": 0.923
+     }
+    },
+    {
+     "nom": "Diego Maradona",
+     "drapeau": "🇦🇷",
+     "source": "https://en.wikipedia.org/wiki/Diego_Maradona",
+     "doute": null,
+     "valeurs": {
+      "buts": 293,
+      "passes": null,
+      "trophees_clubs": 8,
+      "trophees_sel": 1,
+      "coupe_monde": 1,
+      "titres": null,
+      "buts_match": 0.503
+     }
+    },
+    {
+     "nom": "Didier Drogba",
+     "drapeau": "🇨🇮",
+     "source": "https://en.wikipedia.org/wiki/Didier_Drogba",
+     "doute": null,
+     "valeurs": {
+      "buts": 277,
+      "passes": null,
+      "trophees_clubs": 14,
+      "trophees_sel": 0,
+      "coupe_monde": 0,
+      "titres": 4,
+      "buts_match": 0.458
+     }
+    },
+    {
+     "nom": "Son Heung-min",
+     "drapeau": "🇰🇷",
+     "source": "https://en.wikipedia.org/wiki/Son_Heung-min",
+     "doute": null,
+     "valeurs": {
+      "buts": 299,
+      "passes": null,
+      "trophees_clubs": 1,
+      "trophees_sel": 0,
+      "coupe_monde": 0,
+      "titres": 14,
+      "buts_match": 0.364
+     }
+    },
+    {
+     "nom": "George Weah",
+     "drapeau": "🇱🇷",
+     "source": "https://en.wikipedia.org/wiki/George_Weah",
+     "doute": null,
+     "valeurs": {
+      "buts": 211,
+      "passes": null,
+      "trophees_clubs": 7,
+      "trophees_sel": 0,
+      "coupe_monde": 0,
+      "titres": 4,
+      "buts_match": 0.409
+     }
+    },
+    {
+     "nom": "Ronaldinho",
+     "drapeau": "🇧🇷",
+     "source": "https://en.wikipedia.org/wiki/Ronaldinho",
+     "doute": null,
+     "valeurs": {
+      "buts": 328,
+      "passes": null,
+      "trophees_clubs": 11,
+      "trophees_sel": 2,
+      "coupe_monde": 1,
+      "titres": 3,
+      "buts_match": 0.384
+     }
+    },
+    {
+     "nom": "Samuel Eto'o",
+     "drapeau": "🇨🇲",
+     "source": "https://en.wikipedia.org/wiki/Samuel_Eto'o",
+     "doute": null,
+     "valeurs": {
+      "buts": null,
+      "passes": null,
+      "trophees_clubs": null,
+      "trophees_sel": 2,
+      "coupe_monde": 0,
+      "titres": null,
+      "buts_match": null
+     }
+    },
+    {
+     "nom": "Mohamed Salah",
+     "drapeau": "🇪🇬",
+     "source": "https://en.wikipedia.org/wiki/Mohamed_Salah",
+     "doute": null,
+     "valeurs": {
+      "buts": 322,
+      "passes": null,
+      "trophees_clubs": 10,
+      "trophees_sel": 0,
+      "coupe_monde": 0,
+      "titres": 7,
+      "buts_match": 0.516
+     }
+    },
+    {
+     "nom": "Luis Suárez",
+     "drapeau": "🇺🇾",
+     "source": "https://en.wikipedia.org/wiki/Luis_Su%C3%A1rez_(Uruguayan_footballer)",
+     "doute": null,
+     "valeurs": {
+      "buts": 600,
+      "passes": 300,
+      "trophees_clubs": null,
+      "trophees_sel": 1,
+      "coupe_monde": 0,
+      "titres": 5,
+      "buts_match": 0.571
+     }
+    },
+    {
+     "nom": "Ronaldo (Brésil)",
+     "drapeau": "🇧🇷",
+     "source": "https://en.wikipedia.org/wiki/Ronaldo_(Brazilian_footballer)",
+     "doute": null,
+     "valeurs": {
+      "buts": 342,
+      "passes": null,
+      "trophees_clubs": 10,
+      "trophees_sel": 3,
+      "coupe_monde": 2,
+      "titres": 1,
+      "buts_match": 0.71
+     }
+    }
+   ],
+   "defensif": [
+    {
+     "nom": "Paolo Maldini",
+     "drapeau": "🇮🇹",
+     "source": "https://en.wikipedia.org/wiki/Paolo_Maldini",
+     "doute": null,
+     "valeurs": {
+      "selections": 126,
+      "matchs": 1028,
+      "buts": 40,
+      "trophees_clubs": 26,
+      "trophees_sel": 0,
+      "coupe_monde": 0,
+      "titres": 2
+     }
+    },
+    {
+     "nom": "Franz Beckenbauer",
+     "drapeau": "🇩🇪",
+     "source": "https://en.wikipedia.org/wiki/Franz_Beckenbauer",
+     "doute": null,
+     "valeurs": {
+      "selections": 103,
+      "matchs": 857,
+      "buts": 112,
+      "trophees_clubs": 17,
+      "trophees_sel": 1,
+      "coupe_monde": 1,
+      "titres": 5
+     }
+    },
+    {
+     "nom": "Franco Baresi",
+     "drapeau": "🇮🇹",
+     "source": "https://en.wikipedia.org/wiki/Franco_Baresi",
+     "doute": null,
+     "valeurs": {
+      "selections": 81,
+      "matchs": 800,
+      "buts": 34,
+      "trophees_clubs": 20,
+      "trophees_sel": 0,
+      "coupe_monde": 1,
+      "titres": 1
+     }
+    },
+    {
+     "nom": "Cafu",
+     "drapeau": "🇧🇷",
+     "source": "https://en.wikipedia.org/wiki/Cafu",
+     "doute": null,
+     "valeurs": {
+      "selections": 142,
+      "matchs": 866,
+      "buts": 59,
+      "trophees_clubs": 17,
+      "trophees_sel": 3,
+      "coupe_monde": 2,
+      "titres": 1
+     }
+    },
+    {
+     "nom": "Roberto Carlos",
+     "drapeau": "🇧🇷",
+     "source": "https://en.wikipedia.org/wiki/Roberto_Carlos",
+     "doute": null,
+     "valeurs": {
+      "selections": 125,
+      "matchs": 1110,
+      "buts": 127,
+      "trophees_clubs": 18,
+      "trophees_sel": 3,
+      "coupe_monde": 1,
+      "titres": 2
+     }
+    },
+    {
+     "nom": "Sergio Ramos",
+     "drapeau": "🇪🇸",
+     "source": "https://en.wikipedia.org/wiki/Sergio_Ramos",
+     "doute": null,
+     "valeurs": {
+      "selections": 180,
+      "matchs": 1056,
+      "buts": 150,
+      "trophees_clubs": 25,
+      "trophees_sel": 2,
+      "coupe_monde": 1,
+      "titres": null
+     }
+    },
+    {
+     "nom": "Fabio Cannavaro",
+     "drapeau": "🇮🇹",
+     "source": "https://en.wikipedia.org/wiki/Fabio_Cannavaro",
+     "doute": null,
+     "valeurs": {
+      "selections": 136,
+      "matchs": 831,
+      "buts": 21,
+      "trophees_clubs": 6,
+      "trophees_sel": 0,
+      "coupe_monde": 1,
+      "titres": 3
+     }
+    },
+    {
+     "nom": "Javier Zanetti",
+     "drapeau": "🇦🇷",
+     "source": "https://en.wikipedia.org/wiki/Javier_Zanetti",
+     "doute": null,
+     "valeurs": {
+      "selections": 145,
+      "matchs": 1102,
+      "buts": 31,
+      "trophees_clubs": 16,
+      "trophees_sel": 0,
+      "coupe_monde": 0,
+      "titres": 0
+     }
+    },
+    {
+     "nom": "Hong Myung-bo",
+     "drapeau": "🇰🇷",
+     "source": "https://en.wikipedia.org/wiki/Hong_Myung-bo",
+     "doute": null,
+     "valeurs": {
+      "selections": 136,
+      "matchs": 467,
+      "buts": 36,
+      "trophees_clubs": 4,
+      "trophees_sel": 1,
+      "coupe_monde": 0,
+      "titres": 1
+     }
+    },
+    {
+     "nom": "Achraf Hakimi",
+     "drapeau": "🇲🇦",
+     "source": "https://en.wikipedia.org/wiki/Achraf_Hakimi",
+     "doute": null,
+     "valeurs": {
+      "selections": 102,
+      "matchs": 476,
+      "buts": 62,
+      "trophees_clubs": 18,
+      "trophees_sel": 1,
+      "coupe_monde": 0,
+      "titres": 1
+     }
+    },
+    {
+     "nom": "Virgil van Dijk",
+     "drapeau": "🇳🇱",
+     "source": "https://en.wikipedia.org/wiki/Virgil_van_Dijk",
+     "doute": null,
+     "valeurs": {
+      "selections": 100,
+      "matchs": 750,
+      "buts": 79,
+      "trophees_clubs": 12,
+      "trophees_sel": 0,
+      "coupe_monde": 0,
+      "titres": 3
+     }
+    },
+    {
+     "nom": "Rigobert Song",
+     "drapeau": "🇨🇲",
+     "source": "https://en.wikipedia.org/wiki/Rigobert_Song",
+     "doute": null,
+     "valeurs": {
+      "selections": 137,
+      "matchs": 638,
+      "buts": 23,
+      "trophees_clubs": 6,
+      "trophees_sel": 2,
+      "coupe_monde": 0,
+      "titres": 1
+     }
+    }
+   ],
+   "gardien": [
+    {
+     "nom": "Lev Yashin",
+     "drapeau": "🇷🇺",
+     "source": "https://en.wikipedia.org/wiki/Lev_Yashin",
+     "doute": null,
+     "valeurs": {
+      "selections": 74,
+      "matchs": 432,
+      "clean_sheets": 270,
+      "trophees_clubs": 8,
+      "trophees_sel": 2,
+      "coupe_monde": 0,
+      "titres": 3
+     }
+    },
+    {
+     "nom": "Gianluigi Buffon",
+     "drapeau": "🇮🇹",
+     "source": "https://en.wikipedia.org/wiki/Gianluigi_Buffon",
+     "doute": null,
+     "valeurs": {
+      "selections": 176,
+      "matchs": 1150,
+      "clean_sheets": 500,
+      "trophees_clubs": 27,
+      "trophees_sel": 0,
+      "coupe_monde": 1,
+      "titres": 20
+     }
+    },
+    {
+     "nom": "Iker Casillas",
+     "drapeau": "🇪🇸",
+     "source": "https://en.wikipedia.org/wiki/Iker_Casillas",
+     "doute": null,
+     "valeurs": {
+      "selections": 167,
+      "matchs": 1085,
+      "clean_sheets": 366,
+      "trophees_clubs": 20,
+      "trophees_sel": 2,
+      "coupe_monde": 1,
+      "titres": 10
+     }
+    },
+    {
+     "nom": "Manuel Neuer",
+     "drapeau": "🇩🇪",
+     "source": "https://en.wikipedia.org/wiki/Manuel_Neuer",
+     "doute": null,
+     "valeurs": {
+      "selections": 128,
+      "matchs": 964,
+      "clean_sheets": 301,
+      "trophees_clubs": 34,
+      "trophees_sel": 0,
+      "coupe_monde": 1,
+      "titres": 11
+     }
+    },
+    {
+     "nom": "Oliver Kahn",
+     "drapeau": "🇩🇪",
+     "source": "https://en.wikipedia.org/wiki/Oliver_Kahn",
+     "doute": null,
+     "valeurs": {
+      "selections": 86,
+      "matchs": 866,
+      "clean_sheets": null,
+      "trophees_clubs": 22,
+      "trophees_sel": 1,
+      "coupe_monde": 0,
+      "titres": 8
+     }
+    },
+    {
+     "nom": "Peter Schmeichel",
+     "drapeau": "🇩🇰",
+     "source": "https://en.wikipedia.org/wiki/Peter_Schmeichel",
+     "doute": null,
+     "valeurs": {
+      "selections": 129,
+      "matchs": 877,
+      "clean_sheets": null,
+      "trophees_clubs": 21,
+      "trophees_sel": 1,
+      "coupe_monde": 0,
+      "titres": 9
+     }
+    },
+    {
+     "nom": "Essam El Hadary",
+     "drapeau": "🇪🇬",
+     "source": "https://en.wikipedia.org/wiki/Essam_El_Hadary",
+     "doute": null,
+     "valeurs": {
+      "selections": 159,
+      "matchs": 930,
+      "clean_sheets": null,
+      "trophees_clubs": 28,
+      "trophees_sel": 4,
+      "coupe_monde": 0,
+      "titres": 3
+     }
+    },
+    {
+     "nom": "Yassine Bounou",
+     "drapeau": "🇲🇦",
+     "source": "https://en.wikipedia.org/wiki/Yassine_Bounou",
+     "doute": null,
+     "valeurs": {
+      "selections": 100,
+      "matchs": 558,
+      "clean_sheets": null,
+      "trophees_clubs": 6,
+      "trophees_sel": 1,
+      "coupe_monde": 0,
+      "titres": 6
+     }
+    },
+    {
+     "nom": "Rogério Ceni",
+     "drapeau": "🇧🇷",
+     "source": "https://en.wikipedia.org/wiki/Rog%C3%A9rio_Ceni",
+     "doute": null,
+     "valeurs": {
+      "selections": 17,
+      "matchs": 1226,
+      "clean_sheets": null,
+      "trophees_clubs": 18,
+      "trophees_sel": 1,
+      "coupe_monde": 1,
+      "titres": 6
+     }
+    },
+    {
+     "nom": "Emiliano Martínez",
+     "drapeau": "🇦🇷",
+     "source": "https://en.wikipedia.org/wiki/Emiliano_Mart%C3%ADnez",
+     "doute": null,
+     "valeurs": {
+      "selections": 70,
+      "matchs": 434,
+      "clean_sheets": null,
+      "trophees_clubs": 3,
+      "trophees_sel": 3,
+      "coupe_monde": 1,
+      "titres": 8
+     }
+    },
+    {
+     "nom": "Cláudio Taffarel",
+     "drapeau": "🇧🇷",
+     "source": "https://en.wikipedia.org/wiki/Cl%C3%A1udio_Taffarel",
+     "doute": null,
+     "valeurs": {
+      "selections": 101,
+      "matchs": 736,
+      "clean_sheets": null,
+      "trophees_clubs": 10,
+      "trophees_sel": 2,
+      "coupe_monde": 1,
+      "titres": 2
+     }
+    },
+    {
+     "nom": "Tim Howard",
+     "drapeau": "🇺🇸",
+     "source": "https://en.wikipedia.org/wiki/Tim_Howard",
+     "doute": null,
+     "valeurs": {
+      "selections": 121,
+      "matchs": 821,
+      "clean_sheets": null,
+      "trophees_clubs": 3,
+      "trophees_sel": 2,
+      "coupe_monde": 0,
+      "titres": 4
+     }
+    }
+   ]
+  }
+ },
+ "saisons": [
+  {
+   "id": "2024-2025",
+   "label": "Saison 2024-2025",
+   "date": "26/12/2026",
+   "criteres": {
+    "offensif": [
+     {
+      "key": "buts",
+      "label": "Buts",
+      "bas": false,
+      "decimales": 0
+     },
+     {
+      "key": "passes",
+      "label": "Passes décisives",
+      "bas": false,
+      "decimales": 0
+     },
+     {
+      "key": "buts_match",
+      "label": "Buts par match",
+      "bas": false,
+      "decimales": 2
+     },
+     {
+      "key": "participations",
+      "label": "Buts + passes décisives",
+      "bas": false,
+      "decimales": 0
+     },
+     {
+      "key": "trophees",
+      "label": "Trophées de la saison",
+      "bas": false,
+      "decimales": 0
+     },
+     {
+      "key": "matchs",
+      "label": "Matchs joués",
+      "bas": false,
+      "decimales": 0
+     }
+    ],
+    "defensif": [
+     {
+      "key": "matchs",
+      "label": "Matchs joués",
+      "bas": false,
+      "decimales": 0
+     },
+     {
+      "key": "buts",
+      "label": "Buts",
+      "bas": false,
+      "decimales": 0
+     },
+     {
+      "key": "passes",
+      "label": "Passes décisives",
+      "bas": false,
+      "decimales": 0
+     },
+     {
+      "key": "trophees",
+      "label": "Trophées de la saison",
+      "bas": false,
+      "decimales": 0
+     }
+    ],
+    "gardien": [
+     {
+      "key": "matchs",
+      "label": "Matchs joués",
+      "bas": false,
+      "decimales": 0
+     },
+     {
+      "key": "clean_sheets",
+      "label": "Matchs sans encaisser (clean sheets)",
+      "bas": false,
+      "decimales": 0
+     },
+     {
+      "key": "encaisses",
+      "label": "Buts encaissés (moins = mieux)",
+      "bas": true,
+      "decimales": 0
+     },
+     {
+      "key": "trophees",
+      "label": "Trophées de la saison",
+      "bas": false,
+      "decimales": 0
+     }
+    ]
+   },
+   "joueurs": {
+    "offensif": [
+     {
+      "nom": "Jude Bellingham",
+      "drapeau": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 16,
+       "passes": 17,
+       "buts_match": 0.242,
+       "participations": 33,
+       "trophees": 2,
+       "matchs": 66
+      },
+      "club": "Real Madrid"
+     },
+     {
+      "nom": "Ousmane Dembélé",
+      "drapeau": "🇫🇷",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 37,
+       "passes": 15,
+       "buts_match": 0.617,
+       "participations": 52,
+       "trophees": 4,
+       "matchs": 60
+      },
+      "club": "PSG"
+     },
+     {
+      "nom": "Désiré Doué",
+      "drapeau": "🇫🇷",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 17,
+       "passes": 17,
+       "buts_match": 0.254,
+       "participations": 34,
+       "trophees": 4,
+       "matchs": 67
+      },
+      "club": "PSG"
+     },
+     {
+      "nom": "Serhou Guirassy",
+      "drapeau": "🇬🇳",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 44,
+       "passes": 6,
+       "buts_match": 0.786,
+       "participations": 50,
+       "trophees": 0,
+       "matchs": 56
+      },
+      "club": "Borussia Dortmund"
+     },
+     {
+      "nom": "Viktor Gyökeres",
+      "drapeau": "🇸🇪",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 63,
+       "passes": 17,
+       "buts_match": 1.086,
+       "participations": 80,
+       "trophees": 2,
+       "matchs": 58
+      },
+      "club": "Sporting Portugal (Arsenal depuis juillet 2025)"
+     },
+     {
+      "nom": "Erling Haaland",
+      "drapeau": "🇳🇴",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 45,
+       "passes": 6,
+       "buts_match": 0.776,
+       "participations": 51,
+       "trophees": 0,
+       "matchs": 58
+      },
+      "club": "Manchester City"
+     },
+     {
+      "nom": "Harry Kane",
+      "drapeau": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 48,
+       "passes": 12,
+       "buts_match": 0.8,
+       "participations": 60,
+       "trophees": 1,
+       "matchs": 60
+      },
+      "club": "Bayern Munich"
+     },
+     {
+      "nom": "Khvitcha Kvaratskhelia",
+      "drapeau": "🇬🇪",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 15,
+       "passes": 12,
+       "buts_match": 0.259,
+       "participations": 27,
+       "trophees": 3,
+       "matchs": 58
+      },
+      "club": "Naples puis PSG"
+     },
+     {
+      "nom": "Robert Lewandowski",
+      "drapeau": "🇵🇱",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 44,
+       "passes": 5,
+       "buts_match": 0.759,
+       "participations": 49,
+       "trophees": 3,
+       "matchs": 58
+      },
+      "club": "FC Barcelone"
+     },
+     {
+      "nom": "Alexis Mac Allister",
+      "drapeau": "🇦🇷",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 9,
+       "passes": 6,
+       "buts_match": 0.161,
+       "participations": 15,
+       "trophees": 1,
+       "matchs": 56
+      },
+      "club": "Liverpool"
+     },
+     {
+      "nom": "Lautaro Martinez",
+      "drapeau": "🇦🇷",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 27,
+       "passes": 4,
+       "buts_match": 0.458,
+       "participations": 31,
+       "trophees": 0,
+       "matchs": 59
+      },
+      "club": "Inter Milan"
+     },
+     {
+      "nom": "Kylian Mbappé",
+      "drapeau": "🇫🇷",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 46,
+       "passes": 7,
+       "buts_match": 0.708,
+       "participations": 53,
+       "trophees": 2,
+       "matchs": 65
+      },
+      "club": "Real Madrid"
+     },
+     {
+      "nom": "Scott McTominay",
+      "drapeau": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 16,
+       "passes": 4,
+       "buts_match": 0.333,
+       "participations": 20,
+       "trophees": 1,
+       "matchs": 48
+      },
+      "club": "Naples"
+     },
+     {
+      "nom": "Joao Neves",
+      "drapeau": "🇵🇹",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 7,
+       "passes": 9,
+       "buts_match": 0.106,
+       "participations": 16,
+       "trophees": 5,
+       "matchs": 66
+      },
+      "club": "PSG"
+     },
+     {
+      "nom": "Michael Olise",
+      "drapeau": "🇫🇷",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 22,
+       "passes": 21,
+       "buts_match": 0.349,
+       "participations": 43,
+       "trophees": 1,
+       "matchs": 63
+      },
+      "club": "Bayern Munich"
+     },
+     {
+      "nom": "Cole Palmer",
+      "drapeau": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 18,
+       "passes": 13,
+       "buts_match": 0.327,
+       "participations": 31,
+       "trophees": 2,
+       "matchs": 55
+      },
+      "club": "Chelsea"
+     },
+     {
+      "nom": "Pedri",
+      "drapeau": "🇪🇸",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 7,
+       "passes": 10,
+       "buts_match": 0.101,
+       "participations": 17,
+       "trophees": 3,
+       "matchs": 69
+      },
+      "club": "FC Barcelone"
+     },
+     {
+      "nom": "Raphinha",
+      "drapeau": "🇧🇷",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 38,
+       "passes": 24,
+       "buts_match": 0.594,
+       "participations": 62,
+       "trophees": 3,
+       "matchs": 64
+      },
+      "club": "FC Barcelone"
+     },
+     {
+      "nom": "Declan Rice",
+      "drapeau": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 11,
+       "passes": 13,
+       "buts_match": 0.183,
+       "participations": 24,
+       "trophees": 0,
+       "matchs": 60
+      },
+      "club": "Arsenal"
+     },
+     {
+      "nom": "Fabian Ruiz",
+      "drapeau": "🇪🇸",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 10,
+       "passes": 12,
+       "buts_match": 0.141,
+       "participations": 22,
+       "trophees": 4,
+       "matchs": 71
+      },
+      "club": "PSG"
+     },
+     {
+      "nom": "Mohamed Salah",
+      "drapeau": "🇪🇬",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 37,
+       "passes": 24,
+       "buts_match": 0.649,
+       "participations": 61,
+       "trophees": 1,
+       "matchs": 57
+      },
+      "club": "Liverpool"
+     },
+     {
+      "nom": "Vinicius Junior",
+      "drapeau": "🇧🇷",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 24,
+       "passes": 16,
+       "buts_match": 0.364,
+       "participations": 40,
+       "trophees": 2,
+       "matchs": 66
+      },
+      "club": "Real Madrid"
+     },
+     {
+      "nom": "Vitinha",
+      "drapeau": "🇵🇹",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 8,
+       "passes": 8,
+       "buts_match": 0.123,
+       "participations": 16,
+       "trophees": 5,
+       "matchs": 65
+      },
+      "club": "PSG"
+     },
+     {
+      "nom": "Florian Wirtz",
+      "drapeau": "🇩🇪",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 20,
+       "passes": 17,
+       "buts_match": 0.377,
+       "participations": 37,
+       "trophees": 1,
+       "matchs": 53
+      },
+      "club": "Bayer Leverkusen (Liverpool depuis juin 2025)"
+     },
+     {
+      "nom": "Lamine Yamal",
+      "drapeau": "🇪🇸",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "buts": 21,
+       "passes": 22,
+       "buts_match": 0.339,
+       "participations": 43,
+       "trophees": 3,
+       "matchs": 62
+      },
+      "club": "FC Barcelone"
+     }
+    ],
+    "defensif": [
+     {
+      "nom": "Denzel Dumfries",
+      "drapeau": "🇳🇱",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "matchs": 54,
+       "buts": 15,
+       "passes": 7,
+       "trophees": 0
+      },
+      "club": "Inter Milan"
+     },
+     {
+      "nom": "Achraf Hakimi",
+      "drapeau": "🇲🇦",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "matchs": 63,
+       "buts": 13,
+       "passes": 15,
+       "trophees": 4
+      },
+      "club": "PSG"
+     },
+     {
+      "nom": "Nuno Mendes",
+      "drapeau": "🇵🇹",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "matchs": 63,
+       "buts": 6,
+       "passes": 13,
+       "trophees": 5
+      },
+      "club": "PSG"
+     },
+     {
+      "nom": "Virgil Van Dijk",
+      "drapeau": "🇳🇱",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "matchs": 57,
+       "buts": 6,
+       "passes": 1,
+       "trophees": 1
+      },
+      "club": "Liverpool"
+     }
+    ],
+    "gardien": [
+     {
+      "nom": "Gianluigi Donnarumma",
+      "drapeau": "🇮🇹",
+      "source": null,
+      "doute": null,
+      "valeurs": {
+       "matchs": 55,
+       "clean_sheets": 18,
+       "encaisses": 55,
+       "trophees": 4
+      },
+      "club": "PSG"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+  "joueurs": {
+    "Lionel Messi": "AR", "Cristiano Ronaldo": "PT", "Pelé": "BR", "Diego Maradona": "AR", "Didier Drogba": "CI",
+    "Son Heung-min": "KR", "George Weah": "LR", "Ronaldinho": "BR", "Samuel Eto'o": "CM", "Mohamed Salah": "EG",
+    "Luis Suárez": "UY", "Ronaldo (Brésil)": "BR",
+    "Paolo Maldini": "IT", "Franz Beckenbauer": "DE", "Franco Baresi": "IT", "Cafu": "BR", "Roberto Carlos": "BR",
+    "Sergio Ramos": "ES", "Fabio Cannavaro": "IT", "Javier Zanetti": "AR", "Hong Myung-bo": "KR", "Achraf Hakimi": "MA",
+    "Virgil van Dijk": "NL", "Rigobert Song": "CM",
+    "Lev Yashin": "RU", "Gianluigi Buffon": "IT", "Iker Casillas": "ES", "Manuel Neuer": "DE", "Oliver Kahn": "DE",
+    "Peter Schmeichel": "DK", "Essam El Hadary": "EG", "Yassine Bounou": "MA", "Rogério Ceni": "BR",
+    "Emiliano Martínez": "AR", "Cláudio Taffarel": "BR", "Tim Howard": "US"
+  },
+  "pays": {
+    "Angleterre": "GB-ENG", "Écosse": "GB-SCT", "France": "FR", "Italie": "IT", "Pays-Bas": "NL", "Guinée": "GN",
+    "Suède": "SE", "Norvège": "NO", "Maroc": "MA", "Géorgie": "GE", "Pologne": "PL", "Argentine": "AR",
+    "Argentina": "AR", "Portugal": "PT", "Espagne": "ES", "Brésil": "BR", "Égypte": "EG", "Allemagne": "DE",
+    "Belgique": "BE", "Sénégal": "SN", "Nigeria": "NG", "Côte d'Ivoire": "CI", "Cameroun": "CM", "Uruguay": "UY",
+    "Colombie": "CO", "Japon": "JP", "Corée du Sud": "KR", "États-Unis": "US", "Croatie": "HR", "Danemark": "DK"
+  }
+}
