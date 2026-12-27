@@ -682,7 +682,9 @@ app.get('/api/vs-wiki', async (req, res) => {
     const nom = String(req.query.nom || '').trim();
     if (nom.length < 2 || nom.length > 60 || /https?:|[<>{}]/.test(nom)) return res.status(400).json({ erreur: 'nom invalide' });
 
-    const cle = nom.toLowerCase();
+    const titreExact = String(req.query.titre || '').trim();
+    if (titreExact && (titreExact.length > 80 || /https?:|[<>{}]/.test(titreExact))) return res.status(400).json({ erreur: 'titre invalide' });
+    const cle = (titreExact || nom).toLowerCase();
     const enCache = vsWikiCache.get(cle);
     if (enCache && Date.now() - enCache.t < 24 * 3600 * 1000) return res.json(enCache.v);
 
@@ -690,9 +692,13 @@ app.get('/api/vs-wiki', async (req, res) => {
     const base = 'https://en.wikipedia.org/w/api.php';
     const get = (url) => fetch(url, { headers: entetes, signal: AbortSignal.timeout(8000) }).then((r) => r.json());
 
-    const rech = await get(`${base}?action=query&list=search&srsearch=${encodeURIComponent(nom + ' association football player')}&srlimit=5&format=json`);
-    const resultats = (rech.query && rech.query.search) || [];
-    const choisi = resultats.find((x) => /football/i.test(x.title + ' ' + x.snippet)) || resultats[0];
+    let choisi = null;
+    if (titreExact) choisi = { title: titreExact };
+    else {
+      const rech = await get(`${base}?action=query&list=search&srsearch=${encodeURIComponent(nom + ' association football player')}&srlimit=5&format=json`);
+      const resultats = (rech.query && rech.query.search) || [];
+      choisi = resultats.find((x) => /football/i.test(x.title + ' ' + x.snippet)) || resultats[0];
+    }
     if (!choisi) return res.status(404).json({ erreur: 'joueur introuvable' });
 
     const page = await get(`${base}?action=parse&page=${encodeURIComponent(choisi.title)}&prop=wikitext&redirects=1&format=json&formatversion=2`);
@@ -711,7 +717,40 @@ app.get('/api/vs-wiki', async (req, res) => {
     res.status(500).json({ erreur: 'recherche impossible' });
   }
 });
+
+// ----- Suggestions de joueurs de foot pendant la frappe -----
+const vsSuggCache = new Map();
+const vsSuggLimite = new Map();
+app.get('/api/vs-suggest', async (req, res) => {
+  try {
+    const ip = String(req.headers['x-forwarded-for'] || req.ip || 'inconnu').split(',')[0].trim();
+    const lim = vsSuggLimite.get(ip);
+    if (!lim || Date.now() - lim.debut > 3600000) vsSuggLimite.set(ip, { debut: Date.now(), n: 1 });
+    else if (++lim.n > 200) return res.status(429).json({ erreur: 'trop de recherches' });
+
+    const q = String(req.query.q || '').trim();
+    if (q.length < 3 || q.length > 60 || /https?:|[<>{}]/.test(q)) return res.json([]);
+    const cle = q.toLowerCase();
+    const c = vsSuggCache.get(cle);
+    if (c && Date.now() - c.t < 24 * 3600 * 1000) return res.json(c.v);
+
+    const url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(q + ' footballer') + '&gsrlimit=10&prop=description&format=json&formatversion=2';
+    const r = await fetch(url, { headers: { 'User-Agent': 'MacAlfer/1.0 (app mobile; contact via App Store)', Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
+    const j = await r.json();
+    const pages = ((j.query && j.query.pages) || []).slice().sort((a, b) => (a.index || 0) - (b.index || 0));
+    const v = pages
+      .filter((p) => /footballer|soccer/i.test(p.description || ''))
+      .slice(0, 6)
+      .map((p) => ({ titre: p.title, description: p.description }));
+    if (vsSuggCache.size > 500) vsSuggCache.clear();
+    vsSuggCache.set(cle, { t: Date.now(), v });
+    res.json(v);
+  } catch (e) {
+    res.json([]);
+  }
+});
 // ===== fin VS =====
+
 
 
 app.listen(PORT, () => console.log(`Serveur démarré sur le port ${PORT}`));

@@ -18,7 +18,13 @@
     },
     {
      "key": "trophees_clubs",
-     "label": "Trophées de clubs",
+     "label": "Autres trophées de clubs (hors Ligue des champions)",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "ligue_champions",
+     "label": "Ligues des champions gagnées",
      "bas": false,
      "decimales": 0
     },
@@ -68,7 +74,13 @@
     },
     {
      "key": "trophees_clubs",
-     "label": "Trophées de clubs",
+     "label": "Autres trophées de clubs (hors Ligue des champions)",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "ligue_champions",
+     "label": "Ligues des champions gagnées",
      "bas": false,
      "decimales": 0
     },
@@ -112,7 +124,13 @@
     },
     {
      "key": "trophees_clubs",
-     "label": "Trophées de clubs",
+     "label": "Autres trophées de clubs (hors Ligue des champions)",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "ligue_champions",
+     "label": "Ligues des champions gagnées",
      "bas": false,
      "decimales": 0
     },
@@ -147,6 +165,7 @@
       "buts": 775,
       "passes": null,
       "trophees_clubs": 26,
+      "ligue_champions": 0,
       "trophees_sel": 0,
       "coupe_monde": 3,
       "titres": 2,
@@ -162,6 +181,7 @@
       "buts": 293,
       "passes": null,
       "trophees_clubs": 8,
+      "ligue_champions": 0,
       "trophees_sel": 1,
       "coupe_monde": 1,
       "titres": null,
@@ -176,7 +196,8 @@
      "valeurs": {
       "buts": 277,
       "passes": null,
-      "trophees_clubs": 14,
+      "trophees_clubs": 13,
+      "ligue_champions": 1,
       "trophees_sel": 0,
       "coupe_monde": 0,
       "titres": 4,
@@ -192,6 +213,7 @@
       "buts": 211,
       "passes": null,
       "trophees_clubs": 7,
+      "ligue_champions": 0,
       "trophees_sel": 0,
       "coupe_monde": 0,
       "titres": 4,
@@ -206,7 +228,8 @@
      "valeurs": {
       "buts": 328,
       "passes": null,
-      "trophees_clubs": 11,
+      "trophees_clubs": 10,
+      "ligue_champions": 1,
       "trophees_sel": 2,
       "coupe_monde": 1,
       "titres": 3,
@@ -222,6 +245,7 @@
       "buts": null,
       "passes": null,
       "trophees_clubs": null,
+      "ligue_champions": 3,
       "trophees_sel": 2,
       "coupe_monde": 0,
       "titres": null,
@@ -237,6 +261,7 @@
       "buts": 342,
       "passes": null,
       "trophees_clubs": 10,
+      "ligue_champions": 0,
       "trophees_sel": 3,
       "coupe_monde": 2,
       "titres": 1,
@@ -254,7 +279,8 @@
       "selections": 126,
       "matchs": 1028,
       "buts": 40,
-      "trophees_clubs": 26,
+      "trophees_clubs": 21,
+      "ligue_champions": 5,
       "trophees_sel": 0,
       "coupe_monde": 0,
       "titres": 2
@@ -269,7 +295,8 @@
       "selections": 103,
       "matchs": 857,
       "buts": 112,
-      "trophees_clubs": 17,
+      "trophees_clubs": 14,
+      "ligue_champions": 3,
       "trophees_sel": 1,
       "coupe_monde": 1,
       "titres": 5
@@ -284,7 +311,8 @@
       "selections": 81,
       "matchs": 800,
       "buts": 34,
-      "trophees_clubs": 20,
+      "trophees_clubs": 17,
+      "ligue_champions": 3,
       "trophees_sel": 0,
       "coupe_monde": 1,
       "titres": 1
@@ -299,7 +327,8 @@
       "selections": 142,
       "matchs": 866,
       "buts": 59,
-      "trophees_clubs": 17,
+      "trophees_clubs": 16,
+      "ligue_champions": 1,
       "trophees_sel": 3,
       "coupe_monde": 2,
       "titres": 1
@@ -314,7 +343,8 @@
       "selections": 125,
       "matchs": 1110,
       "buts": 127,
-      "trophees_clubs": 18,
+      "trophees_clubs": 15,
+      "ligue_champions": 3,
       "trophees_sel": 3,
       "coupe_monde": 1,
       "titres": 2
@@ -330,6 +360,7 @@
       "matchs": 831,
       "buts": 21,
       "trophees_clubs": 6,
+      "ligue_champions": 0,
       "trophees_sel": 0,
       "coupe_monde": 1,
       "titres": 3
@@ -344,7 +375,8 @@
       "selections": 145,
       "matchs": 1102,
       "buts": 31,
-      "trophees_clubs": 16,
+      "trophees_clubs": 15,
+      "ligue_champions": 1,
       "trophees_sel": 0,
       "coupe_monde": 0,
       "titres": 0
@@ -360,6 +392,7 @@
       "matchs": 467,
       "buts": 36,
       "trophees_clubs": 4,
+      "ligue_champions": 0,
       "trophees_sel": 1,
       "coupe_monde": 0,
       "titres": 1
@@ -375,6 +408,7 @@
       "matchs": 638,
       "buts": 23,
       "trophees_clubs": 6,
+      "ligue_champions": 0,
       "trophees_sel": 2,
       "coupe_monde": 0,
       "titres": 1
@@ -392,6 +426,7 @@
       "matchs": 432,
       "clean_sheets": 270,
       "trophees_clubs": 8,
+      "ligue_champions": 0,
       "trophees_sel": 2,
       "coupe_monde": 0,
       "titres": 3
@@ -407,6 +442,7 @@
       "matchs": 1150,
       "clean_sheets": 500,
       "trophees_clubs": 27,
+      "ligue_champions": 0,
       "trophees_sel": 0,
       "coupe_monde": 1,
       "titres": 20
@@ -421,7 +457,8 @@
       "selections": 167,
       "matchs": 1085,
       "clean_sheets": 366,
-      "trophees_clubs": 20,
+      "trophees_clubs": 17,
+      "ligue_champions": 3,
       "trophees_sel": 2,
       "coupe_monde": 1,
       "titres": 10
@@ -436,7 +473,8 @@
       "selections": 86,
       "matchs": 866,
       "clean_sheets": null,
-      "trophees_clubs": 22,
+      "trophees_clubs": 21,
+      "ligue_champions": 1,
       "trophees_sel": 1,
       "coupe_monde": 0,
       "titres": 8
@@ -451,7 +489,8 @@
       "selections": 129,
       "matchs": 877,
       "clean_sheets": null,
-      "trophees_clubs": 21,
+      "trophees_clubs": 20,
+      "ligue_champions": 1,
       "trophees_sel": 1,
       "coupe_monde": 0,
       "titres": 9
@@ -467,6 +506,7 @@
       "matchs": 930,
       "clean_sheets": null,
       "trophees_clubs": 28,
+      "ligue_champions": 0,
       "trophees_sel": 4,
       "coupe_monde": 0,
       "titres": 3
@@ -482,6 +522,7 @@
       "matchs": 1226,
       "clean_sheets": null,
       "trophees_clubs": 18,
+      "ligue_champions": 0,
       "trophees_sel": 1,
       "coupe_monde": 1,
       "titres": 6
@@ -497,6 +538,7 @@
       "matchs": 736,
       "clean_sheets": null,
       "trophees_clubs": 10,
+      "ligue_champions": 0,
       "trophees_sel": 2,
       "coupe_monde": 1,
       "titres": 2
@@ -512,6 +554,7 @@
       "matchs": 821,
       "clean_sheets": null,
       "trophees_clubs": 3,
+      "ligue_champions": 0,
       "trophees_sel": 2,
       "coupe_monde": 0,
       "titres": 4
@@ -538,7 +581,13 @@
     },
     {
      "key": "trophees_clubs",
-     "label": "Trophées de clubs",
+     "label": "Autres trophées de clubs (hors Ligue des champions)",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "ligue_champions",
+     "label": "Ligues des champions gagnées",
      "bas": false,
      "decimales": 0
     },
@@ -588,7 +637,13 @@
     },
     {
      "key": "trophees_clubs",
-     "label": "Trophées de clubs",
+     "label": "Autres trophées de clubs (hors Ligue des champions)",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "ligue_champions",
+     "label": "Ligues des champions gagnées",
      "bas": false,
      "decimales": 0
     },
@@ -632,7 +687,13 @@
     },
     {
      "key": "trophees_clubs",
-     "label": "Trophées de clubs",
+     "label": "Autres trophées de clubs (hors Ligue des champions)",
+     "bas": false,
+     "decimales": 0
+    },
+    {
+     "key": "ligue_champions",
+     "label": "Ligues des champions gagnées",
      "bas": false,
      "decimales": 0
     },
@@ -666,7 +727,8 @@
      "valeurs": {
       "buts": 930,
       "passes": 420,
-      "trophees_clubs": 41,
+      "trophees_clubs": 37,
+      "ligue_champions": 4,
       "trophees_sel": 3,
       "coupe_monde": 1,
       "titres": 3,
@@ -681,7 +743,8 @@
      "valeurs": {
       "buts": 970,
       "passes": null,
-      "trophees_clubs": 33,
+      "trophees_clubs": 28,
+      "ligue_champions": 5,
       "trophees_sel": 3,
       "coupe_monde": 0,
       "titres": 7,
@@ -697,6 +760,7 @@
       "buts": 299,
       "passes": null,
       "trophees_clubs": 1,
+      "ligue_champions": 0,
       "trophees_sel": 0,
       "coupe_monde": 0,
       "titres": 14,
@@ -711,7 +775,8 @@
      "valeurs": {
       "buts": 322,
       "passes": null,
-      "trophees_clubs": 10,
+      "trophees_clubs": 9,
+      "ligue_champions": 1,
       "trophees_sel": 0,
       "coupe_monde": 0,
       "titres": 7,
@@ -727,6 +792,7 @@
       "buts": 600,
       "passes": 300,
       "trophees_clubs": null,
+      "ligue_champions": 1,
       "trophees_sel": 1,
       "coupe_monde": 0,
       "titres": 5,
@@ -744,7 +810,8 @@
       "selections": 180,
       "matchs": 1056,
       "buts": 150,
-      "trophees_clubs": 25,
+      "trophees_clubs": 21,
+      "ligue_champions": 4,
       "trophees_sel": 2,
       "coupe_monde": 1,
       "titres": null
@@ -759,7 +826,8 @@
       "selections": 102,
       "matchs": 476,
       "buts": 62,
-      "trophees_clubs": 18,
+      "trophees_clubs": 17,
+      "ligue_champions": 1,
       "trophees_sel": 1,
       "coupe_monde": 0,
       "titres": 1
@@ -774,7 +842,8 @@
       "selections": 100,
       "matchs": 750,
       "buts": 79,
-      "trophees_clubs": 12,
+      "trophees_clubs": 11,
+      "ligue_champions": 1,
       "trophees_sel": 0,
       "coupe_monde": 0,
       "titres": 3
@@ -791,7 +860,8 @@
       "selections": 128,
       "matchs": 964,
       "clean_sheets": 301,
-      "trophees_clubs": 34,
+      "trophees_clubs": 32,
+      "ligue_champions": 2,
       "trophees_sel": 0,
       "coupe_monde": 1,
       "titres": 11
@@ -807,6 +877,7 @@
       "matchs": 558,
       "clean_sheets": null,
       "trophees_clubs": 6,
+      "ligue_champions": 0,
       "trophees_sel": 1,
       "coupe_monde": 0,
       "titres": 6
@@ -822,6 +893,7 @@
       "matchs": 434,
       "clean_sheets": null,
       "trophees_clubs": 3,
+      "ligue_champions": 0,
       "trophees_sel": 3,
       "coupe_monde": 1,
       "titres": 8

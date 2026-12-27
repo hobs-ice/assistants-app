@@ -1,6 +1,6 @@
 // Écran « VS » : podium de 3 joueurs selon tes coefficients et tes chiffres.
 // Données : src/vsData.json (généré par `npm run vs-data`). Calcul 100 % dans le code.
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import DATA from './vsData.json';
 
 const POSTES = [
@@ -73,6 +73,9 @@ const S = {
   petit: { fontSize: 12, color: 'rgba(255,255,255,0.7)' },
 };
 
+const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const nomPropre = (t) => String(t || '').replace(/\s*\(.*\)\s*$/, '').trim();
+
 export default function Vs({ getComment }) {
   const [etape, setEtape] = useState(1);
   const [mode, setMode] = useState('alltime'); // 'alltime' (carrière terminée), 'activite' (en activité) ou 'saison'
@@ -82,6 +85,7 @@ export default function Vs({ getComment }) {
   const [choix, setChoix] = useState([]); // identifiants
   const [libres, setLibres] = useState([]); // joueurs libres
   const [formLibre, setFormLibre] = useState(null);
+  const [suggestions, setSuggestions] = useState([]);
   const [coefs, setCoefs] = useState({});
   const [saisies, setSaisies] = useState({}); // { idJoueur: { cle: "texte" } }
   const [commentaire, setCommentaire] = useState({ etat: 'rien', texte: '' });
@@ -96,6 +100,46 @@ export default function Vs({ getComment }) {
   const recherche_en_cours = joueursChoisis.some((j) => j.auto === 'charge');
   const visibles = tous.filter((j) => j.nom.toLowerCase().includes(recherche.toLowerCase()));
 
+  useEffect(() => {
+    const q = (formLibre && !formLibre.titre ? formLibre.nom || '' : '').trim();
+    if (q.length < 3) { setSuggestions([]); return undefined; }
+    let annule = false;
+    const t = setTimeout(() => {
+      fetch(`${API}/api/vs-suggest?q=${encodeURIComponent(q)}`)
+        .then((r) => r.json())
+        .then((l) => { if (!annule) setSuggestions(Array.isArray(l) ? l : []); })
+        .catch(() => { if (!annule) setSuggestions([]); });
+    }, 350);
+    return () => { annule = true; clearTimeout(t); };
+  }, [formLibre]);
+
+  // Joueurs déjà dans la base (tous modes confondus) qui ressemblent au nom tapé
+  const dejaDansBase = (texte) => {
+    const q = norm(texte);
+    if (q.length < 3) return [];
+    const trouves = [];
+    const parcourir = (src, m, sid, libelle) => {
+      if (!src) return;
+      Object.keys(src.joueurs).forEach((p) => src.joueurs[p].forEach((j) => {
+        const n = norm(j.nom);
+        if (n.includes(q) || q.includes(n) || q.split(' ').every((mot) => n.includes(mot))) {
+          const ctx = `${m === 'alltime' ? 'at' : m === 'activite' ? 'ac' : sid}|${p}`;
+          trouves.push({ nom: j.nom, drapeau: j.drapeau, mode: m, saisonId: sid, poste: p, id: `${ctx}|${j.nom}`, libelle });
+        }
+      }));
+    };
+    parcourir(DATA.alltime, 'alltime', '', 'All Time');
+    parcourir(DATA.activite, 'activite', '', 'En activité');
+    DATA.saisons.forEach((sa) => parcourir(sa, 'saison', sa.id, sa.label));
+    return trouves;
+  };
+  const allerVers = (t) => {
+    changerContexte(() => { setMode(t.mode); if (t.saisonId) setSaisonId(t.saisonId); setPoste(t.poste); });
+    setChoix([t.id]);
+    setFormLibre(null);
+    setSuggestions([]);
+  };
+
   const changerContexte = (fn) => { fn(); setChoix([]); setEtape(1); setCommentaire({ etat: 'rien', texte: '' }); };
   const basculer = (id) => setChoix((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= 3 ? c : [...c, id]));
 
@@ -109,11 +153,11 @@ export default function Vs({ getComment }) {
   const coefDe = (cle) => coefs[`${contexte}|${cle}`] ?? 1;
 
   // Préremplissage d'un joueur libre : texte Wikipédia (serveur) puis extraction par l'IA, jamais de calcul par l'IA.
-  const lancerRecherche = async (id, nom, poste_, criteresCourants, sansDrapeau) => {
+  const lancerRecherche = async (id, nom, poste_, criteresCourants, sansDrapeau, titre) => {
     const maj = (patch) => setLibres((l) => l.map((x) => (x.id === id ? { ...x, ...patch } : x)));
     let etapeEnCours = 'Wikipédia';
     try {
-      const r = await fetch(`${API}/api/vs-wiki?nom=${encodeURIComponent(nom)}`);
+      const r = await fetch(`${API}/api/vs-wiki?nom=${encodeURIComponent(nom)}${titre ? `&titre=${encodeURIComponent(titre)}` : ''}`);
       const w = await r.json();
       if (!r.ok || !w.texte) throw new Error(w.erreur || 'introuvable');
       etapeEnCours = 'IA';
@@ -127,7 +171,8 @@ Règles de comptage :
 - passes : seulement si un total est écrit.
 - selections : sélections en équipe nationale A.
 - matchs et matchs_total : matchs de clubs (toutes compétitions) + sélections.
-- trophees_clubs : trophées seniors de clubs listés dans les honneurs (pas de jeunes, pas d'amicaux, pas de titres retirés).
+- trophees_clubs : trophées seniors de clubs listés dans les honneurs, SANS compter la Ligue des champions / Coupe d'Europe des clubs champions (pas de jeunes, pas d'amicaux, pas de titres retirés).
+- ligue_champions : nombre de Ligues des champions de l'UEFA (ou Coupes d'Europe des clubs champions) gagnées, comme joueur de l'effectif.
 - trophees_sel : trophées seniors en sélection SANS la Coupe du monde.
 - coupe_monde : nombre de Coupes du monde gagnées (précise dans remarques s'il était remplaçant non utilisé).
 - titres : récompenses individuelles décrites par le libellé du critère, comptées d'après la liste des honneurs.
@@ -158,15 +203,20 @@ ${w.texte}`;
   };
 
   const ajouterLibre = () => {
-    const nom = (formLibre?.nom || '').trim();
+    const titre = formLibre?.titre || '';
+    const nom = nomPropre(titre || formLibre?.nom || '');
     if (!nom) return;
+    // déjà dans la base ? on le sélectionne au lieu de le recréer
+    const exact = dejaDansBase(nom).find((t) => norm(t.nom) === norm(nom));
+    if (exact) { allerVers(exact); return; }
     const id = `${contexte}|libre|${Date.now()}`;
     const drapeauSaisi = (formLibre.drapeau || '').trim();
     const auto = mode !== 'saison' && getComment ? 'charge' : undefined;
     setLibres((l) => [...l, { id, contexte, nom, drapeau: drapeauSaisi || '🏳️', source: null, doute: null, libre: true, auto, valeurs: Object.fromEntries(criteres.map((c) => [c.key, null])) }]);
     setChoix((c) => (c.length < 3 ? [...c, id] : c));
     setFormLibre(null);
-    if (auto) lancerRecherche(id, nom, poste, criteres, !drapeauSaisi);
+    setSuggestions([]);
+    if (auto) lancerRecherche(id, nom, poste, criteres, !drapeauSaisi, titre);
   };
 
   const resultat = etape === 3 ? calculerPodium(joueursChoisis, criteres, Object.fromEntries(criteres.map((c) => [c.key, coefDe(c.key)])), valeursChoisies) : null;
@@ -201,7 +251,7 @@ ${w.texte}`;
       </div>
       <input style={{ ...S.champ, marginBottom: 8 }} placeholder="🔎 Rechercher un joueur" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
       <div style={{ ...S.carte, padding: 0, maxHeight: 280, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
-        {visibles.length === 0 && <div style={{ padding: 12, ...S.petit }}>Aucun joueur. Ajoute un joueur libre ci-dessous.</div>}
+        {visibles.length === 0 && <div style={{ padding: 12, ...S.petit }}>Aucun joueur trouvé. Utilise « Ajouter un joueur » ci-dessous.</div>}
         {visibles.map((j) => {
           const pris = choix.includes(j.id);
           return (
@@ -209,7 +259,7 @@ ${w.texte}`;
               <Rond nom={j.nom} drapeau={j.drapeau} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600 }}>{j.nom}</div>
-                <div style={S.petit}>{j.libre ? (j.auto === 'charge' ? '⏳ Recherche des chiffres…' : j.auto === 'ok' ? '✨ Joueur libre, prérempli par l\'IA' : j.auto === 'erreur' ? 'Joueur libre, préremplissage impossible' : 'Joueur libre') : j.club || ''}</div>
+                <div style={S.petit}>{j.libre ? (j.auto === 'charge' ? '⏳ Recherche des chiffres…' : j.auto === 'ok' ? '✨ Ajouté par toi, prérempli par l\'IA' : j.auto === 'erreur' ? 'Ajouté par toi, préremplissage impossible' : 'Ajouté par toi') : j.club || ''}</div>
               </div>
               <div style={{ fontSize: 20 }}>{pris ? '✅' : '⬜'}</div>
             </div>
@@ -218,16 +268,40 @@ ${w.texte}`;
       </div>
       {formLibre ? (
         <div style={S.carte}>
-          <input style={{ ...S.champ, marginBottom: 8 }} placeholder="Nom du joueur" value={formLibre.nom || ''} onChange={(e) => setFormLibre({ ...formLibre, nom: e.target.value })} />
+          <input style={{ ...S.champ, marginBottom: 8 }} placeholder="Nom du joueur (ex. Kylian Mbappé)" value={formLibre.nom || ''} onChange={(e) => setFormLibre({ ...formLibre, nom: e.target.value, titre: '' })} />
+          {dejaDansBase(formLibre.nom).length > 0 && (
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ ...S.petit, marginBottom: 4 }}>✅ Déjà dans la base, touche pour le choisir :</div>
+              {dejaDansBase(formLibre.nom).slice(0, 5).map((t) => (
+                <div key={t.id} onClick={() => allerVers(t)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, background: 'rgba(232,68,90,0.18)', marginBottom: 4, cursor: 'pointer' }}>
+                  <span style={{ fontSize: 18 }}>{t.drapeau}</span>
+                  <span style={{ flex: 1, fontWeight: 600 }}>{t.nom}</span>
+                  <span style={S.petit}>{t.libelle}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {!formLibre.titre && suggestions.length > 0 && (
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ ...S.petit, marginBottom: 4 }}>⚽ Joueurs trouvés sur Wikipédia, touche le bon :</div>
+              {suggestions.map((sg) => (
+                <div key={sg.titre} onClick={() => setFormLibre({ ...formLibre, nom: nomPropre(sg.titre), titre: sg.titre })} style={{ padding: '8px 10px', borderRadius: 8, background: 'rgba(255,255,255,0.08)', marginBottom: 4, cursor: 'pointer' }}>
+                  <div style={{ fontWeight: 600 }}>{nomPropre(sg.titre)}</div>
+                  <div style={S.petit}>{sg.description}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {formLibre.titre && <div style={{ ...S.petit, marginBottom: 8 }}>✅ Joueur choisi : {formLibre.titre}</div>}
           <input style={{ ...S.champ, marginBottom: 8 }} placeholder="Drapeau (emoji, facultatif) ex. 🇫🇷" value={formLibre.drapeau || ''} onChange={(e) => setFormLibre({ ...formLibre, drapeau: e.target.value })} />
           <div style={{ display: 'flex', gap: 8 }}>
             <button style={S.bouton(true)} onClick={ajouterLibre}>Ajouter</button>
-            <button style={S.bouton(false)} onClick={() => setFormLibre(null)}>Annuler</button>
+            <button style={S.bouton(false)} onClick={() => { setFormLibre(null); setSuggestions([]); }}>Annuler</button>
           </div>
           <div style={{ ...S.petit, marginTop: 6 }}>{mode !== 'saison' && getComment ? 'Les chiffres seront préremplis depuis Wikipédia : à vérifier.' : 'Tu saisiras ses chiffres à l\'étape suivante.'}</div>
         </div>
       ) : (
-        <button style={{ ...S.bouton(false), marginBottom: 10 }} onClick={() => setFormLibre({})}>➕ Joueur libre</button>
+        <button style={{ ...S.bouton(false), marginBottom: 10 }} onClick={() => setFormLibre({})}>➕ Ajouter un joueur</button>
       )}
       <div style={{ marginBottom: 10, fontWeight: 600 }}>
         Choisis 2 ou 3 joueurs ({choix.length}/3) {joueursChoisis.map((j) => <span key={j.id} style={{ marginLeft: 6 }}>{j.drapeau}</span>)}
