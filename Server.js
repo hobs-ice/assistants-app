@@ -734,12 +734,17 @@ app.get('/api/vs-suggest', async (req, res) => {
     const c = vsSuggCache.get(cle);
     if (c && Date.now() - c.t < 24 * 3600 * 1000) return res.json(c.v);
 
-    const url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(q + ' footballer') + '&gsrlimit=10&prop=description&format=json&formatversion=2';
+    // le dernier mot est cherché comme début de mot (Mba -> Mbappé) ; tri par popularité (pages vues)
+    const mots = q.split(/\s+/);
+    const requete = mots.slice(0, -1).concat(mots[mots.length - 1] + '*').join(' ') + ' footballer';
+    const url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(requete) + '&gsrlimit=30&prop=description|pageviews&format=json&formatversion=2';
     const r = await fetch(url, { headers: { 'User-Agent': 'MacAlfer/1.0 (app mobile; contact via App Store)', Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
     const j = await r.json();
-    const pages = ((j.query && j.query.pages) || []).slice().sort((a, b) => (a.index || 0) - (b.index || 0));
+    const vues = (p) => Object.values(p.pageviews || {}).reduce((a, x) => a + (x || 0), 0);
+    const pages = ((j.query && j.query.pages) || []).slice();
     const v = pages
       .filter((p) => /footballer|soccer/i.test(p.description || ''))
+      .sort((a, b) => vues(b) - vues(a))
       .slice(0, 6)
       .map((p) => ({ titre: p.title, description: p.description }));
     if (vsSuggCache.size > 500) vsSuggCache.clear();
@@ -750,6 +755,7 @@ app.get('/api/vs-suggest', async (req, res) => {
   }
 });
 // ===== fin VS =====
+
 
 
 

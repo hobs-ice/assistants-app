@@ -131,7 +131,8 @@ export default function Vs({ getComment }) {
     parcourir(DATA.alltime, 'alltime', '', 'All Time');
     parcourir(DATA.activite, 'activite', '', 'En activité');
     DATA.saisons.forEach((sa) => parcourir(sa, 'saison', sa.id, sa.label));
-    return trouves;
+    // seulement le mode en cours : un joueur d'un autre mode n'est pas le même jeu de chiffres
+    return trouves.filter((t) => t.mode === mode && (mode !== 'saison' || t.saisonId === saisonId));
   };
   const allerVers = (t) => {
     changerContexte(() => { setMode(t.mode); if (t.saisonId) setSaisonId(t.saisonId); setPoste(t.poste); });
@@ -272,7 +273,7 @@ ${w.texte}`;
           <input style={{ ...S.champ, marginBottom: 8 }} placeholder="Nom du joueur (ex. Kylian Mbappé)" value={formLibre.nom || ''} onChange={(e) => setFormLibre({ ...formLibre, nom: e.target.value, titre: '' })} />
           {dejaDansBase(formLibre.nom).length > 0 && (
             <div style={{ marginBottom: 8 }}>
-              <div style={{ ...S.petit, marginBottom: 4 }}>✅ Déjà dans la base, touche pour le choisir (cela change de mode si besoin) :</div>
+              <div style={{ ...S.petit, marginBottom: 4 }}>✅ Déjà dans la base, touche pour le choisir :</div>
               {dejaDansBase(formLibre.nom).sort((x, y) => (y.mode === mode && (mode !== 'saison' || y.saisonId === saisonId) ? 1 : 0) - (x.mode === mode && (mode !== 'saison' || x.saisonId === saisonId) ? 1 : 0)).slice(0, 5).map((t) => (
                 <div key={t.id} onClick={() => allerVers(t)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, background: 'rgba(232,68,90,0.18)', marginBottom: 4, cursor: 'pointer' }}>
                   <span style={{ fontSize: 18 }}>{t.drapeau}</span>
