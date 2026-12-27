@@ -73,6 +73,7 @@ const S = {
   petit: { fontSize: 12, color: 'rgba(255,255,255,0.7)' },
 };
 
+const CRITERES_WEB = ['buts', 'passes', 'selections', 'matchs', 'clean_sheets', 'trophees_clubs', 'ligue_champions', 'coupe_monde'];
 const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const nomPropre = (t) => String(t || '').replace(/\s*\(.*\)\s*$/, '').trim();
 
@@ -86,6 +87,7 @@ export default function Vs({ getComment }) {
   const [libres, setLibres] = useState([]); // joueurs libres
   const [formLibre, setFormLibre] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
+  const [chiffresWeb, setChiffresWeb] = useState({}); // { 'idJoueur|cle': { etat, source, note, cache } }
   const [coefs, setCoefs] = useState({});
   const [saisies, setSaisies] = useState({}); // { idJoueur: { cle: "texte" } }
   const [commentaire, setCommentaire] = useState({ etat: 'rien', texte: '' });
@@ -203,6 +205,26 @@ ${w.texte}`;
     }
   };
 
+  // Case vide : recherche web par l'IA d'un seul chiffre (le serveur garde la réponse 7 jours)
+  const chercherChiffre = async (j, c) => {
+    const k = `${j.id}|${c.key}`;
+    if (chiffresWeb[k] && chiffresWeb[k].etat === 'charge') return;
+    setChiffresWeb((x) => ({ ...x, [k]: { etat: 'charge' } }));
+    try {
+      const r = await fetch(`${API}/api/vs-chiffre?joueur=${encodeURIComponent(j.titre || j.nom)}&critere=${encodeURIComponent(c.key)}&mode=${mode === 'alltime' ? 'alltime' : 'activite'}`);
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.erreur || 'erreur');
+      if (typeof d.valeur === 'number' && Number.isFinite(d.valeur) && d.valeur >= 0 && d.valeur < 5000) {
+        saisir(j, c.key, String(d.valeur));
+        setChiffresWeb((x) => ({ ...x, [k]: { etat: 'ok', source: d.source, note: d.note, cache: d.cache, date: d.date } }));
+      } else {
+        setChiffresWeb((x) => ({ ...x, [k]: { etat: 'vide', note: d.note } }));
+      }
+    } catch (e) {
+      setChiffresWeb((x) => ({ ...x, [k]: { etat: 'erreur', note: String((e && e.message) || e).slice(0, 80) } }));
+    }
+  };
+
   const ajouterLibre = () => {
     const titre = formLibre?.titre || '';
     const nom = nomPropre(titre || formLibre?.nom || '');
@@ -214,7 +236,7 @@ ${w.texte}`;
     const id = `${contexte}|libre|${Date.now()}`;
     const drapeauSaisi = (formLibre.drapeau || '').trim();
     const auto = mode !== 'saison' && getComment ? 'charge' : undefined;
-    setLibres((l) => [...l, { id, contexte, nom, drapeau: drapeauSaisi || '🏳️', source: null, doute: null, libre: true, auto, valeurs: Object.fromEntries(criteres.map((c) => [c.key, null])) }]);
+    setLibres((l) => [...l, { id, contexte, nom, drapeau: drapeauSaisi || '🏳️', source: null, doute: null, libre: true, titre, auto, valeurs: Object.fromEntries(criteres.map((c) => [c.key, null])) }]);
     setChoix((c) => (c.length < 3 ? [...c, id] : c));
     setFormLibre(null);
     setSuggestions([]);
@@ -354,6 +376,17 @@ ${w.texte}`;
               <div key={j.id} style={{ width: `${100 / joueursChoisis.length}%` }}>
                 <input style={{ ...S.champ, textAlign: 'center', borderColor: modifiee(j, c.key) ? '#e0702b' : undefined, opacity: coefDe(c.key) === 0 ? 0.5 : 1 }} inputMode="decimal" placeholder="—" value={valeurTexte(j, c.key)} onChange={(e) => saisir(j, c.key, e.target.value)} />
                 {modifiee(j, c.key) && <div style={{ fontSize: 11, color: '#e0702b', textAlign: 'center' }}>modifié</div>}
+                {mode !== 'saison' && CRITERES_WEB.includes(c.key) && (() => {
+                  const w = chiffresWeb[`${j.id}|${c.key}`] || {};
+                  if (valeurTexte(j, c.key) === '' && w.etat !== 'charge') {
+                    return <button style={{ ...S.bouton(false), width: '100%', marginTop: 4, padding: '6px 4px', fontSize: 13 }} onClick={() => chercherChiffre(j, c)}>🔄 Chercher</button>;
+                  }
+                  if (w.etat === 'charge') return <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>⏳ Recherche…</div>;
+                  if (w.etat === 'ok') return <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>🔄 trouvé par l'IA{w.cache ? ' (en mémoire)' : ''}{w.source ? <> · <a href={w.source} target="_blank" rel="noreferrer" style={{ color: '#8fb4ff' }}>source</a></> : null}</div>;
+                  if (w.etat === 'vide') return <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>Introuvable{w.note ? ` : ${w.note}` : ''}</div>;
+                  if (w.etat === 'erreur') return <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>⚠️ Recherche impossible</div>;
+                  return null;
+                })()}
               </div>
             ))}
           </div>

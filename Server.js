@@ -754,6 +754,103 @@ app.get('/api/vs-suggest', async (req, res) => {
     res.json([]);
   }
 });
+// ----- Chiffre manquant : recherche web par l'IA, gardée 7 jours dans Supabase (table vs_cache) -----
+const VS_DEFS = {
+  buts: 'le nombre total de buts marqués en carrière (clubs + équipe nationale A, matchs officiels)',
+  passes: 'le nombre total de passes décisives en carrière (clubs + équipe nationale A)',
+  selections: "le nombre de sélections en équipe nationale A",
+  matchs: 'le nombre total de matchs joués en carrière (clubs + équipe nationale A)',
+  clean_sheets: 'le nombre de matchs sans encaisser de but (clean sheets) en carrière, gardien de but',
+  trophees_clubs: "le nombre de trophées seniors de clubs gagnés, SANS compter la Ligue des champions / Coupe d'Europe des clubs champions",
+  ligue_champions: "le nombre de Ligues des champions de l'UEFA (ou Coupes d'Europe des clubs champions) gagnées comme joueur",
+  coupe_monde: 'le nombre de Coupes du monde (FIFA) gagnées comme joueur de l\'effectif',
+};
+const vsChiffreLimite = new Map(); // ip -> { debut, n }
+let vsChiffreJour = { jour: '', n: 0 };
+
+const vsNormCle = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const vsSupaEntetes = () => ({ apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' });
+
+app.get('/api/vs-chiffre', async (req, res) => {
+  try {
+    const joueur = String(req.query.joueur || '').trim();
+    const critere = String(req.query.critere || '').trim();
+    const mode = req.query.mode === 'alltime' ? 'alltime' : 'activite';
+    if (joueur.length < 2 || joueur.length > 80 || /https?:|[<>{}]/.test(joueur) || !VS_DEFS[critere]) return res.status(400).json({ erreur: 'demande invalide' });
+
+    const cle = `${vsNormCle(joueur)}|${critere}|${mode}`;
+    const maintenant = Date.now();
+
+    // 1) en mémoire (Supabase) : 7 jours si trouvé, 1 jour si introuvable
+    try {
+      const r = await fetch(`${SUPA_URL}/rest/v1/vs_cache?cle=eq.${encodeURIComponent(cle)}&select=valeur,source,note,trouve,mis_a_jour`, { headers: vsSupaEntetes(), signal: AbortSignal.timeout(5000) });
+      const lignes = r.ok ? await r.json() : [];
+      const l = lignes[0];
+      if (l) {
+        const age = maintenant - new Date(l.mis_a_jour).getTime();
+        const duree = l.trouve ? 7 * 24 * 3600 * 1000 : 24 * 3600 * 1000;
+        if (age < duree) return res.json({ valeur: l.trouve ? Number(l.valeur) : null, source: l.source, note: l.note, cache: true, date: l.mis_a_jour });
+      }
+    } catch (e) { /* cache indisponible : on cherche quand même */ }
+
+    // 2) limites de coût : 15 recherches/heure/IP et 300/jour au total
+    const ip = String(req.headers['x-forwarded-for'] || req.ip || 'inconnu').split(',')[0].trim();
+    const lim = vsChiffreLimite.get(ip);
+    if (!lim || maintenant - lim.debut > 3600000) vsChiffreLimite.set(ip, { debut: maintenant, n: 1 });
+    else if (++lim.n > 15) return res.status(429).json({ erreur: 'trop de recherches, réessaie plus tard' });
+    const jour = new Date().toISOString().slice(0, 10);
+    if (vsChiffreJour.jour !== jour) vsChiffreJour = { jour, n: 0 };
+    if (++vsChiffreJour.n > 300) return res.status(429).json({ erreur: 'limite du jour atteinte' });
+
+    // 3) recherche web par l'IA
+    const consigne = `Nous sommes le ${jour}. Cherche sur le web ${VS_DEFS[critere]} du footballeur « ${joueur} » (${mode === 'alltime' ? 'carrière terminée' : 'en activité : chiffre à ce jour'}).
+Règles : utilise uniquement ce que tu lis dans les pages trouvées (Transfermarkt, Wikipédia, fédérations, sites de statistiques reconnus). N'estime rien et ne te fie pas à ta mémoire. Si le chiffre exact n'est pas clairement écrit, ou si les sources se contredisent nettement, réponds null.
+Réponds uniquement par un objet JSON : {"valeur": nombre entier ou null, "source": "adresse https de la page qui donne le chiffre" ou null, "note": "une courte phrase (précision, doute, définition utilisée)"}`;
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: ANTHROPIC_MODEL,
+        max_tokens: 600,
+        tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }],
+        messages: [{ role: 'user', content: consigne }],
+      }),
+      signal: AbortSignal.timeout(45000),
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      console.error('vs-chiffre Anthropic:', JSON.stringify(d).slice(0, 300));
+      return res.status(502).json({ erreur: 'recherche impossible' });
+    }
+    const blocs = d.content || [];
+    const urlsVues = new Set();
+    blocs.forEach((b) => { if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach((x) => x.url && urlsVues.add(x.url)); });
+    const texte = blocs.filter((b) => b.type === 'text').map((b) => b.text).join('\n');
+    const m = texte.match(/\{[\s\S]*\}/);
+    let o = {};
+    try { o = m ? JSON.parse(m[0]) : {}; } catch (e) { o = {}; }
+    let valeur = typeof o.valeur === 'number' && Number.isFinite(o.valeur) && o.valeur >= 0 && o.valeur < 5000 ? Math.round(o.valeur) : null;
+    // la source doit être une page réellement consultée, sinon on n'affiche pas de lien
+    let src = typeof o.source === 'string' && /^https:\/\//.test(o.source) ? o.source : null;
+    if (src && !urlsVues.has(src)) src = null;
+    if (valeur !== null && !src) valeur = null; // un chiffre sans page source vérifiable n'est pas gardé
+    const note = typeof o.note === 'string' ? o.note.slice(0, 200) : '';
+
+    const enreg = { cle, joueur, critere, valeur, source: src, note, trouve: valeur !== null, mis_a_jour: new Date().toISOString() };
+    try {
+      await fetch(`${SUPA_URL}/rest/v1/vs_cache?on_conflict=cle`, {
+        method: 'POST',
+        headers: { ...vsSupaEntetes(), Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(enreg),
+        signal: AbortSignal.timeout(5000),
+      });
+    } catch (e) { /* tant pis : le chiffre est quand même renvoyé */ }
+    res.json({ valeur, source: src, note, cache: false, date: enreg.mis_a_jour });
+  } catch (e) {
+    console.error('vs-chiffre:', e.message);
+    res.status(500).json({ erreur: 'recherche impossible' });
+  }
+});
 // ===== fin VS =====
 
 
