@@ -109,6 +109,7 @@ function joueursDe(lignes, criteres, mode) {
   entetes.forEach((h, i) => { if (h) idx[norm(h)] = i; });
   const iNom = idx['joueur'], iSource = idx['source'], iPays = idx['pays'];
   const iDoute = idx['points a verifier'];
+  const iActif = idx['actif'];
   const sortie = [];
   for (const l of lignes.slice(1)) {
     const nom = l[iNom];
@@ -119,7 +120,7 @@ function joueursDe(lignes, criteres, mode) {
     const j = { nom: String(nom), drapeau: drapeau(code), source, doute: iDoute !== undefined && l[iDoute] ? String(l[iDoute]) : null, valeurs: {} };
     for (const c of criteres) j.valeurs[c.key] = valeur(c, l, idx);
     if (mode === 'saison') j.club = l[idx['club']] || null;
-    sortie.push({ poste: iPoste(l, idx), j });
+    sortie.push({ poste: iPoste(l, idx), j, actif: iActif !== undefined && norm(l[iActif]) === 'oui' });
   }
   return sortie;
 }
@@ -140,12 +141,16 @@ export function construire(feuilles) {
   const sortie = {
     genere: aujourdhui.toISOString().slice(0, 10),
     alltime: { date: dateFr, criteres: clesCriteres(CRITERES_ALLTIME), joueurs: { offensif: [], defensif: [], gardien: [] } },
+    activite: { date: dateFr, criteres: clesCriteres(CRITERES_ALLTIME), joueurs: { offensif: [], defensif: [], gardien: [] } },
     saisons: [],
   };
   const feuillesAT = { offensif: trouve(/^attaquants/), defensif: trouve(/^defenseurs/), gardien: trouve(/^gardiens/) };
   for (const [poste, nom] of Object.entries(feuillesAT)) {
     if (!nom) { console.warn(`⚠️  Onglet All Time introuvable pour « ${poste} »`); continue; }
-    sortie.alltime.joueurs[poste] = joueursDe(feuilles[nom], CRITERES_ALLTIME[poste], 'alltime').map((x) => x.j);
+    const lignes = joueursDe(feuilles[nom], CRITERES_ALLTIME[poste], 'alltime');
+    if (!feuilles[nom][0].some((h) => norm(h) === 'actif')) console.warn(`⚠️  Colonne « Actif » absente dans l'onglet « ${nom} » : tous les joueurs vont dans All Time.`);
+    sortie.alltime.joueurs[poste] = lignes.filter((x) => !x.actif).map((x) => x.j);
+    sortie.activite.joueurs[poste] = lignes.filter((x) => x.actif).map((x) => x.j);
   }
   for (const nom of noms.filter((n) => /^saison \d{4}-\d{4}$/.test(norm(n)))) {
     const id = nom.match(/\d{4}-\d{4}/)[0];
@@ -175,7 +180,7 @@ async function main() {
   const data = construire(feuilles);
   fs.writeFileSync(SORTIE, JSON.stringify(data, null, 1));
   const n = (o) => Object.values(o).reduce((a, l) => a + l.length, 0);
-  console.log(`✅ ${path.relative(process.cwd(), SORTIE)} écrit : ${n(data.alltime.joueurs)} joueurs All Time, ${data.saisons.length} saison(s) (${data.saisons.map((s) => `${s.id} : ${n(s.joueurs)} joueurs`).join(', ')}).`);
+  console.log(`✅ ${path.relative(process.cwd(), SORTIE)} écrit : ${n(data.alltime.joueurs)} joueurs All Time, ${n(data.activite.joueurs)} en activité, ${data.saisons.length} saison(s) (${data.saisons.map((s) => `${s.id} : ${n(s.joueurs)} joueurs`).join(', ')}).`);
   if (manquants.size) console.warn(`⚠️  Drapeau manquant pour : ${[...manquants].join(', ')}\n    → ajoute-les dans scripts/vs-drapeaux.json (code pays à 2 lettres, ex. "FR").`);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

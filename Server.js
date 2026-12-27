@@ -645,16 +645,26 @@ function vsExtraireTexte(wikitext) {
   const wt = String(wikitext)
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<ref[^>]*\/>/g, '')
-    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '');
+    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '')
+    .replace(/\{\{(?:flagicon|flag|fb|fbu|nowrap|efn|sfn|cite|small)[^{}]*\}\}/gi, '')
+    .replace(/\[\[(?:File|Image|Category):[^\]]*\]\]/gi, '')
+    .replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1')
+    .replace(/\[\[([^\]]*)\]\]/g, '$1')
+    .replace(/'{2,}/g, '')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/\b(?:rowspan|colspan|style|class|scope|align|width|bgcolor)\s*=\s*"[^"]*"\s*\|?/gi, '')
+    .replace(/^\|-.*$/gm, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n');
   const coupe = (re, max) => {
     const m = re.exec(wt);
     return m ? wt.slice(m.index, m.index + max) : '';
   };
   return [
-    '--- ENCADRÉ / DÉBUT DE PAGE ---\n' + wt.slice(0, 6000),
-    coupe(/={2,3}\s*International career\s*={2,3}/i, 5000),
-    coupe(/={2,3}\s*Career statistics\s*={2,3}/i, 14000),
-    coupe(/={2,3}\s*Honou?rs\s*={2,3}/i, 9000),
+    '--- ENCADRÉ / DÉBUT DE PAGE ---\n' + wt.slice(0, 3500),
+    coupe(/={2,3}\s*International career\s*={2,3}/i, 2500),
+    coupe(/={2,3}\s*Career statistics\s*={2,3}/i, 5000),
+    coupe(/={2,3}\s*Honou?rs\s*={2,3}/i, 3500),
   ].filter(Boolean).join('\n\n');
 }
 
@@ -702,5 +712,6 @@ app.get('/api/vs-wiki', async (req, res) => {
   }
 });
 // ===== fin VS =====
+
 
 app.listen(PORT, () => console.log(`Serveur démarré sur le port ${PORT}`));

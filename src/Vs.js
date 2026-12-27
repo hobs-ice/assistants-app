@@ -8,6 +8,11 @@ const POSTES = [
   { id: 'defensif', label: '🛡️ Défensif' },
   { id: 'gardien', label: '🧤 Gardien' },
 ];
+const API = 'https://assistants-app-production.up.railway.app';
+const drapeauDeCode = (code) => {
+  const x = String(code || '').trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(x) ? [...x].map((ch) => String.fromCodePoint(0x1f1e6 + ch.charCodeAt(0) - 65)).join('') : null;
+};
 const MEDAILLES = ['🥇', '🥈', '🥉'];
 const COULEURS = ['#4f8cff', '#e0702b', '#2fa36b', '#a45be0', '#d6a21c', '#d6486b'];
 
@@ -70,7 +75,7 @@ const S = {
 
 export default function Vs({ getComment }) {
   const [etape, setEtape] = useState(1);
-  const [mode, setMode] = useState('alltime'); // 'alltime' ou 'saison'
+  const [mode, setMode] = useState('alltime'); // 'alltime' (carrière terminée), 'activite' (en activité) ou 'saison'
   const [saisonId, setSaisonId] = useState(DATA.saisons[0]?.id || '');
   const [poste, setPoste] = useState('offensif');
   const [recherche, setRecherche] = useState('');
@@ -81,13 +86,14 @@ export default function Vs({ getComment }) {
   const [saisies, setSaisies] = useState({}); // { idJoueur: { cle: "texte" } }
   const [commentaire, setCommentaire] = useState({ etat: 'rien', texte: '' });
 
-  const source = mode === 'alltime' ? DATA.alltime : DATA.saisons.find((s) => s.id === saisonId) || DATA.saisons[0];
+  const source = mode === 'alltime' ? DATA.alltime : mode === 'activite' ? DATA.activite : DATA.saisons.find((s) => s.id === saisonId) || DATA.saisons[0];
   const criteres = source ? source.criteres[poste] : [];
-  const contexte = `${mode === 'alltime' ? 'at' : saisonId}|${poste}`;
+  const contexte = `${mode === 'alltime' ? 'at' : mode === 'activite' ? 'ac' : saisonId}|${poste}`;
 
   const base = useMemo(() => (source ? source.joueurs[poste] : []).map((j) => ({ ...j, id: `${contexte}|${j.nom}` })), [source, poste, contexte]);
   const tous = useMemo(() => [...base, ...libres.filter((l) => l.contexte === contexte)], [base, libres, contexte]);
   const joueursChoisis = choix.map((id) => tous.find((j) => j.id === id)).filter(Boolean);
+  const recherche_en_cours = joueursChoisis.some((j) => j.auto === 'charge');
   const visibles = tous.filter((j) => j.nom.toLowerCase().includes(recherche.toLowerCase()));
 
   const changerContexte = (fn) => { fn(); setChoix([]); setEtape(1); setCommentaire({ etat: 'rien', texte: '' }); };
@@ -102,13 +108,65 @@ export default function Vs({ getComment }) {
   const valeursChoisies = joueursChoisis.map((j) => Object.fromEntries(criteres.map((c) => [c.key, enNombre(valeurTexte(j, c.key))])));
   const coefDe = (cle) => coefs[`${contexte}|${cle}`] ?? 1;
 
+  // Préremplissage d'un joueur libre : texte Wikipédia (serveur) puis extraction par l'IA, jamais de calcul par l'IA.
+  const lancerRecherche = async (id, nom, poste_, criteresCourants, sansDrapeau) => {
+    const maj = (patch) => setLibres((l) => l.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+    let etapeEnCours = 'Wikipédia';
+    try {
+      const r = await fetch(`${API}/api/vs-wiki?nom=${encodeURIComponent(nom)}`);
+      const w = await r.json();
+      if (!r.ok || !w.texte) throw new Error(w.erreur || 'introuvable');
+      etapeEnCours = 'IA';
+      const liste = criteresCourants.map((c) => `- ${c.key} : ${c.label}`).join('\n');
+      const prompt = `Tu extrais des statistiques de football depuis le texte Wikipédia ci-dessous (page « ${w.titre} »). Joueur demandé : ${nom} (poste : ${poste_}).
+Réponds uniquement par un objet JSON de la forme {"valeurs":{...},"matchs_total":nombre ou null,"pays":"code ISO à 2 lettres" ou null,"remarques":"..."}.
+Clés de "valeurs" (mets null si le chiffre n'est pas clairement écrit dans le texte ; n'estime jamais et n'utilise pas ta mémoire) :
+${liste}
+Règles de comptage :
+- buts : total de carrière toutes compétitions, clubs + sélection, si la page le donne ; sinon additionne clubs et sélection sans rien inventer.
+- passes : seulement si un total est écrit.
+- selections : sélections en équipe nationale A.
+- matchs et matchs_total : matchs de clubs (toutes compétitions) + sélections.
+- trophees_clubs : trophées seniors de clubs listés dans les honneurs (pas de jeunes, pas d'amicaux, pas de titres retirés).
+- trophees_sel : trophées seniors en sélection SANS la Coupe du monde.
+- coupe_monde : nombre de Coupes du monde gagnées (précise dans remarques s'il était remplaçant non utilisé).
+- titres : récompenses individuelles décrites par le libellé du critère, comptées d'après la liste des honneurs.
+- clean_sheets : seulement si un total de carrière est écrit.
+"remarques" : une phrase courte sur les doutes (chiffres contradictoires, approximations).
+TEXTE WIKIPÉDIA :
+${w.texte}`;
+      const rep = await getComment(prompt);
+      etapeEnCours = 'lecture de la réponse';
+      const m = String(rep).match(/\{[\s\S]*\}/);
+      if (!m) throw new Error('réponse sans JSON : ' + String(rep).slice(0, 80));
+      const o = JSON.parse(m[0]);
+      const nb = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 5000 ? v : null);
+      const valeurs = {};
+      criteresCourants.forEach((c) => { valeurs[c.key] = nb(o.valeurs && o.valeurs[c.key]); });
+      if ('buts_match' in valeurs) {
+        const b = nb(o.valeurs && o.valeurs.buts);
+        const mt = nb(o.matchs_total);
+        valeurs.buts_match = b !== null && mt ? Math.round((b / mt) * 1000) / 1000 : null;
+      }
+      const patch = { valeurs, auto: 'ok', source: w.url, doute: `Préremplissage IA depuis la page « ${w.titre} », à vérifier. ${o.remarques || ''}` };
+      const fl = drapeauDeCode(o.pays);
+      if (sansDrapeau && fl) patch.drapeau = fl;
+      maj(patch);
+    } catch (e) {
+      maj({ auto: 'erreur', erreurMsg: `${etapeEnCours} : ${String((e && e.message) || e).slice(0, 120)}` });
+    }
+  };
+
   const ajouterLibre = () => {
     const nom = (formLibre?.nom || '').trim();
     if (!nom) return;
     const id = `${contexte}|libre|${Date.now()}`;
-    setLibres((l) => [...l, { id, contexte, nom, drapeau: (formLibre.drapeau || '').trim() || '🏳️', source: null, doute: null, libre: true, valeurs: Object.fromEntries(criteres.map((c) => [c.key, null])) }]);
+    const drapeauSaisi = (formLibre.drapeau || '').trim();
+    const auto = mode !== 'saison' && getComment ? 'charge' : undefined;
+    setLibres((l) => [...l, { id, contexte, nom, drapeau: drapeauSaisi || '🏳️', source: null, doute: null, libre: true, auto, valeurs: Object.fromEntries(criteres.map((c) => [c.key, null])) }]);
     setChoix((c) => (c.length < 3 ? [...c, id] : c));
     setFormLibre(null);
+    if (auto) lancerRecherche(id, nom, poste, criteres, !drapeauSaisi);
   };
 
   const resultat = etape === 3 ? calculerPodium(joueursChoisis, criteres, Object.fromEntries(criteres.map((c) => [c.key, coefDe(c.key)])), valeursChoisies) : null;
@@ -118,7 +176,7 @@ export default function Vs({ getComment }) {
     if (!getComment) return;
     setCommentaire({ etat: 'charge', texte: '' });
     const lignes = classes.map((c) => `${c.rang}. ${c.j.nom} : ${fr1(c.score)}/100`).join('\n');
-    const prompt = `Voici le classement d'un VS de football (${mode === 'alltime' ? 'All Time' : 'saison ' + saisonId}, poste : ${poste}), calculé par l'application selon les coefficients et les chiffres de l'utilisateur :\n${lignes}\nÉcris un commentaire de 4 phrases maximum, en français, sur ce podium. Ne recalcule rien, ne change pas le classement, n'invente aucun chiffre.`;
+    const prompt = `Voici le classement d'un VS de football (${mode === 'alltime' ? 'All Time, carrière terminée' : mode === 'activite' ? 'joueurs en activité, carrière à ce jour' : 'saison ' + saisonId}, poste : ${poste}), calculé par l'application selon les coefficients et les chiffres de l'utilisateur :\n${lignes}\nÉcris un commentaire de 4 phrases maximum, en français, sur ce podium. Ne recalcule rien, ne change pas le classement, n'invente aucun chiffre.`;
     try { setCommentaire({ etat: 'ok', texte: await getComment(prompt) }); } catch (e) { setCommentaire({ etat: 'erreur', texte: "Le commentaire n'a pas pu être généré." }); }
   };
 
@@ -127,6 +185,7 @@ export default function Vs({ getComment }) {
     <div>
       <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
         <button style={S.bouton(mode === 'alltime')} onClick={() => changerContexte(() => setMode('alltime'))}>All Time</button>
+        <button style={S.bouton(mode === 'activite')} onClick={() => changerContexte(() => setMode('activite'))}>En activité</button>
         <button style={S.bouton(mode === 'saison', !DATA.saisons.length)} onClick={() => DATA.saisons.length && changerContexte(() => setMode('saison'))}>Saison</button>
         {mode === 'saison' && (
           <select value={saisonId} onChange={(e) => changerContexte(() => setSaisonId(e.target.value))} style={{ ...S.champ, width: 'auto', fontSize: 14, background: '#1b1f3a' }}>
@@ -138,7 +197,7 @@ export default function Vs({ getComment }) {
         {POSTES.map((p) => <button key={p.id} style={S.bouton(poste === p.id)} onClick={() => changerContexte(() => setPoste(p.id))}>{p.label}</button>)}
       </div>
       <div style={{ ...S.petit, marginBottom: 6 }}>
-        {mode === 'alltime' ? 'All Time : chiffres de carrière, les joueurs en activité évoluent.' : `${source.label} (août à juin).`} Milieux = offensif.
+        {mode === 'alltime' ? 'All Time : joueurs à la carrière terminée, chiffres figés.' : mode === 'activite' ? `En activité : chiffres de carrière au ${source.date}, ils évoluent chaque saison.` : `${source.label} (août à juin).`} Milieux = offensif.
       </div>
       <input style={{ ...S.champ, marginBottom: 8 }} placeholder="🔎 Rechercher un joueur" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
       <div style={{ ...S.carte, padding: 0, maxHeight: 280, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
@@ -150,7 +209,7 @@ export default function Vs({ getComment }) {
               <Rond nom={j.nom} drapeau={j.drapeau} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600 }}>{j.nom}</div>
-                <div style={S.petit}>{j.libre ? 'Joueur libre' : j.club || ''}</div>
+                <div style={S.petit}>{j.libre ? (j.auto === 'charge' ? '⏳ Recherche des chiffres…' : j.auto === 'ok' ? '✨ Joueur libre, prérempli par l\'IA' : j.auto === 'erreur' ? 'Joueur libre, préremplissage impossible' : 'Joueur libre') : j.club || ''}</div>
               </div>
               <div style={{ fontSize: 20 }}>{pris ? '✅' : '⬜'}</div>
             </div>
@@ -165,7 +224,7 @@ export default function Vs({ getComment }) {
             <button style={S.bouton(true)} onClick={ajouterLibre}>Ajouter</button>
             <button style={S.bouton(false)} onClick={() => setFormLibre(null)}>Annuler</button>
           </div>
-          <div style={{ ...S.petit, marginTop: 6 }}>Tu saisiras ses chiffres à l'étape suivante.</div>
+          <div style={{ ...S.petit, marginTop: 6 }}>{mode !== 'saison' && getComment ? 'Les chiffres seront préremplis depuis Wikipédia : à vérifier.' : 'Tu saisiras ses chiffres à l\'étape suivante.'}</div>
         </div>
       ) : (
         <button style={{ ...S.bouton(false), marginBottom: 10 }} onClick={() => setFormLibre({})}>➕ Joueur libre</button>
@@ -173,7 +232,7 @@ export default function Vs({ getComment }) {
       <div style={{ marginBottom: 10, fontWeight: 600 }}>
         Choisis 2 ou 3 joueurs ({choix.length}/3) {joueursChoisis.map((j) => <span key={j.id} style={{ marginLeft: 6 }}>{j.drapeau}</span>)}
       </div>
-      <button style={{ ...S.bouton(true, choix.length < 2), width: '100%' }} disabled={choix.length < 2} onClick={() => setEtape(2)}>Continuer</button>
+      <button style={{ ...S.bouton(true, choix.length < 2 || recherche_en_cours), width: '100%' }} disabled={choix.length < 2 || recherche_en_cours} onClick={() => setEtape(2)}>Continuer</button>
     </div>
   );
 
@@ -183,6 +242,8 @@ export default function Vs({ getComment }) {
       <div style={{ ...S.petit, marginBottom: 8 }}>
         Chiffres indicatifs au {source.date}, modifiables : mets les tiens. Case vide = critère ignoré pour tous les joueurs. Coefficient 0 = critère désactivé.
       </div>
+      {joueursChoisis.some((j) => j.auto === 'ok') && <div style={{ ...S.carte, fontSize: 13 }}>✨ Chiffres préremplis par l'IA d'après Wikipédia ({joueursChoisis.filter((j) => j.auto === 'ok').map((j) => j.nom).join(', ')}) : vérifie-les et corrige si besoin. Une case vide veut dire que le chiffre n'a pas été trouvé.</div>}
+      {joueursChoisis.some((j) => j.auto === 'erreur') && <div style={{ ...S.carte, fontSize: 13 }}>⚠️ Préremplissage impossible pour {joueursChoisis.filter((j) => j.auto === 'erreur').map((j) => j.nom).join(', ')} : saisis les chiffres toi-même.{joueursChoisis.filter((j) => j.auto === 'erreur' && j.erreurMsg).map((j) => <div key={j.id} style={{ opacity: 0.7, marginTop: 4 }}>Détail : {j.erreurMsg}</div>)}</div>}
       <div style={{ display: 'flex', gap: 8, marginBottom: 10, justifyContent: 'space-around' }}>
         {joueursChoisis.map((j) => (
           <div key={j.id} style={{ textAlign: 'center', width: `${100 / joueursChoisis.length}%` }}>
