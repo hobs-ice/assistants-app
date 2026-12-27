@@ -49,7 +49,6 @@ const CRITERES_SAISON = {
     C('buts', 'Buts', col('Buts')),
     C('passes', 'Passes décisives', col('Passes décisives')),
     C('buts_match', 'Buts par match', { ratio: ['Buts', 'Matchs'] }, { decimales: 2 }),
-    C('participations', 'Buts + passes décisives', { somme: ['Buts', 'Passes décisives'] }),
     C('trophees', 'Trophées de la saison', col('Trophées de la saison')),
     C('matchs', 'Matchs joués', col('Matchs')),
   ],

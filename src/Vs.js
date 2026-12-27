@@ -207,7 +207,8 @@ ${w.texte}`;
     const nom = nomPropre(titre || formLibre?.nom || '');
     if (!nom) return;
     // déjà dans la base ? on le sélectionne au lieu de le recréer
-    const exact = dejaDansBase(nom).find((t) => norm(t.nom) === norm(nom));
+    const memeMode = (t) => t.mode === mode && (mode !== 'saison' || t.saisonId === saisonId);
+    const exact = dejaDansBase(nom).find((t) => memeMode(t) && norm(t.nom) === norm(nom));
     if (exact) { allerVers(exact); return; }
     const id = `${contexte}|libre|${Date.now()}`;
     const drapeauSaisi = (formLibre.drapeau || '').trim();
@@ -271,12 +272,12 @@ ${w.texte}`;
           <input style={{ ...S.champ, marginBottom: 8 }} placeholder="Nom du joueur (ex. Kylian Mbappé)" value={formLibre.nom || ''} onChange={(e) => setFormLibre({ ...formLibre, nom: e.target.value, titre: '' })} />
           {dejaDansBase(formLibre.nom).length > 0 && (
             <div style={{ marginBottom: 8 }}>
-              <div style={{ ...S.petit, marginBottom: 4 }}>✅ Déjà dans la base, touche pour le choisir :</div>
-              {dejaDansBase(formLibre.nom).slice(0, 5).map((t) => (
+              <div style={{ ...S.petit, marginBottom: 4 }}>✅ Déjà dans la base, touche pour le choisir (cela change de mode si besoin) :</div>
+              {dejaDansBase(formLibre.nom).sort((x, y) => (y.mode === mode && (mode !== 'saison' || y.saisonId === saisonId) ? 1 : 0) - (x.mode === mode && (mode !== 'saison' || x.saisonId === saisonId) ? 1 : 0)).slice(0, 5).map((t) => (
                 <div key={t.id} onClick={() => allerVers(t)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, background: 'rgba(232,68,90,0.18)', marginBottom: 4, cursor: 'pointer' }}>
                   <span style={{ fontSize: 18 }}>{t.drapeau}</span>
                   <span style={{ flex: 1, fontWeight: 600 }}>{t.nom}</span>
-                  <span style={S.petit}>{t.libelle}</span>
+                  <span style={S.petit}>{t.mode === mode && (mode !== 'saison' || t.saisonId === saisonId) ? t.libelle : `↪ ${t.libelle}`}</span>
                 </div>
               ))}
             </div>
@@ -311,8 +312,16 @@ ${w.texte}`;
   );
 
   // ---------------- Écran 2 : chiffres et coefficients ----------------
+  const posteLabel = (POSTES.find((p) => p.id === poste) || {}).label || '';
+  const bandeauContexte = (
+    <div style={{ display: 'inline-block', padding: '4px 10px', borderRadius: 999, background: 'rgba(232,68,90,0.25)', fontWeight: 700, fontSize: 13, marginBottom: 8 }}>
+      {mode === 'alltime' ? '🏆 All Time' : mode === 'activite' ? '🔥 En activité' : `📅 ${source.label}`} · {posteLabel}
+    </div>
+  );
+
   const ecran2 = (
     <div>
+      {bandeauContexte}
       <div style={{ ...S.petit, marginBottom: 8 }}>
         Chiffres indicatifs au {source.date}, modifiables : mets les tiens. Case vide = critère ignoré pour tous les joueurs. Coefficient 0 = critère désactivé.
       </div>
@@ -367,6 +376,7 @@ ${w.texte}`;
   // ---------------- Écran 3 : podium ----------------
   const ecran3 = resultat && (
     <div>
+      {bandeauContexte}
       <div style={{ ...S.petit, marginBottom: 8 }}>{joueursChoisis.length === 2 ? 'Duel' : 'Podium'} selon vos coefficients, résultat basé sur vos chiffres.</div>
       {resultat.sommeCoefs === 0 ? (
         <div style={S.carte}>Aucun critère exploitable : mets un coefficient supérieur à 0 et remplis les 3 cases du critère.</div>
