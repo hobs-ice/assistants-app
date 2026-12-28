@@ -638,6 +638,8 @@ app.get('/api/actus', async (req, res) => {
   }
 });
 
+
+
 // ===== VS : texte Wikipédia d'un joueur (à coller dans Server.js, avant app.listen) =====
 // Renvoie l'encadré, la carrière internationale, les statistiques et les honneurs de la page Wikipédia (en).
 // Le serveur ne fait aucune analyse : l'application demande ensuite à l'IA d'extraire les chiffres.
@@ -767,14 +769,13 @@ const VS_DEFS = {
 };
 // Source de référence UNIQUE par type de critère : tous les joueurs sont comptés avec la même méthode.
 // Pour changer de source, modifier seulement ces deux listes de domaines.
-// Transfermarkt interdit l'accès aux robots d'Anthropic : il ne peut pas servir de source.
-// Si l'un de ces sites est lui aussi bloqué, le serveur le retire tout seul (voir « interroger »).
-const VS_DOMAINES_STATS = ['fbref.com', 'fotmob.com', 'espn.com', 'soccerway.com', 'sofascore.com', 'theanalyst.com', 'goal.com'];
+// Statistiques : sportpremi.com est la source principale (même méthode pour tous les joueurs).
+// Transfermarkt interdit l'accès aux robots d'Anthropic : il ne peut pas servir.
+// Si un site est bloqué, le serveur le retire tout seul de la liste (voir « interroger »).
+const VS_DOMAINES_STATS = ['sportpremi.com'];
+const VS_DOMAINES_SECOURS = ['fbref.com', 'fotmob.com', 'espn.com', 'soccerway.com', 'sofascore.com', 'theanalyst.com', 'goal.com'];
 const VS_DOMAINES_PALMARES = ['en.wikipedia.org', 'fr.wikipedia.org'];
 const VS_STATS = ['buts', 'passes', 'selections', 'matchs', 'clean_sheets'];
-// Sites de secours si Transfermarkt ne donne rien (noms à confirmer : le serveur vérifie que le domaine de la page contient l'un de ces mots)
-const VS_SECOURS_MOTS = ['futbol', 'sportpremi'];
-const VS_SECOURS_NOMS = 'futbol.com ou sportpremi';
 const vsChiffreLimite = new Map(); // ip -> { debut, n }
 let vsChiffreJour = { jour: '', n: 0 };
 
@@ -854,13 +855,16 @@ app.get('/api/vs-chiffre', async (req, res) => {
       return { valeur, src, lisible, note: lisible ? (typeof o.note === 'string' ? o.note.slice(0, 200) : '') : 'réponse illisible de l\'IA' };
     };
 
-    const refRegle = `Règles : la recherche est limitée à des sites de statistiques reconnus (${surStats ? VS_DOMAINES_STATS.join(', ') : 'Wikipédia, section palmarès'}). Prends le total de carrière toutes compétitions officielles (clubs + équipe nationale A) sur UNE seule page, de préférence celle qui écrit clairement ce total ; additionne les lignes clubs et sélection d'une même page si le total n'est pas écrit. Ne mélange jamais plusieurs sites. N'estime rien et ne te fie pas à ta mémoire. Si le chiffre n'est pas clairement écrit ou calculable sur une page, réponds null.`;
-    let { valeur, src, note, lisible } = await interroger(`${quand}\n${refRegle}\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: surStats ? VS_DOMAINES_STATS : VS_DOMAINES_PALMARES });
+    const refRegle = `Règles : la recherche est limitée à une source de référence (${surStats ? VS_DOMAINES_STATS.join(', ') : 'Wikipédia, section palmarès'}). Prends le total de carrière toutes compétitions officielles (clubs + équipe nationale A) sur UNE seule page, de préférence celle qui écrit clairement ce total ; additionne les lignes clubs et sélection d'une même page si le total n'est pas écrit. Ne mélange jamais plusieurs sites. N'estime rien et ne te fie pas à ta mémoire. Si le chiffre n'est pas clairement écrit ou calculable sur une page, réponds null.`;
+    let valeur = null; let src = null; let note = ''; let lisible = false;
+    try {
+      ({ valeur, src, note, lisible } = await interroger(`${quand}\n${refRegle}\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: surStats ? VS_DOMAINES_STATS : VS_DOMAINES_PALMARES }, surStats ? VS_DOMAINES_STATS : VS_DOMAINES_PALMARES));
+    } catch (e) { if (e.limite) throw e; console.error('vs-chiffre : source principale indisponible :', e.message); note = 'source principale indisponible'; }
     let secours = false;
     if (valeur === null && surStats) {
-      const regleSecours = `Règles : la source de référence n'a pas donné le chiffre. Utilise uniquement UN de ces sites de secours : ${VS_SECOURS_NOMS}. Prends le total écrit sur une seule page de ce site, sans mélanger plusieurs sites. N'estime rien et ne te fie pas à ta mémoire. Si le chiffre n'est pas clairement écrit, réponds null.`;
+      const regleSecours = `Règles : la source de référence n'a pas donné le chiffre. Utilise uniquement UN de ces sites de secours : ${VS_DOMAINES_SECOURS.join(', ')}. Prends le total écrit sur une seule page de ce site, sans mélanger plusieurs sites. N'estime rien et ne te fie pas à ta mémoire. Si le chiffre n'est pas clairement écrit, réponds null.`;
       try {
-        const r2 = await interroger(`${quand}\n${regleSecours}\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4 }, VS_SECOURS_MOTS);
+        const r2 = await interroger(`${quand}\n${regleSecours}\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: VS_DOMAINES_SECOURS }, VS_DOMAINES_SECOURS);
         if (!lisible && r2.lisible) { note = r2.note; lisible = true; }
         if (r2.valeur !== null) { valeur = r2.valeur; src = r2.src; note = ('Source de secours : ' + r2.note).slice(0, 200); secours = true; }
       } catch (e) { if (e.limite) throw e; }
@@ -881,9 +885,51 @@ app.get('/api/vs-chiffre', async (req, res) => {
     res.status(e.limite ? 429 : 500).json({ erreur: e.limite ? e.message : 'recherche impossible' });
   }
 });
+// ----- Diagnostic : quels sites de statistiques l'IA peut-elle lire ? (à ouvrir dans Safari) -----
+let vsTestCache = null;
+const vsTestLimite = new Map();
+app.get('/api/vs-test-sources', async (req, res) => {
+  try {
+    const ip = String(req.headers['x-forwarded-for'] || req.ip || 'inconnu').split(',')[0].trim();
+    const lim = vsTestLimite.get(ip);
+    if (!lim || Date.now() - lim.debut > 3600000) vsTestLimite.set(ip, { debut: Date.now(), n: 1 });
+    else if (++lim.n > 3) return res.status(429).json({ erreur: 'test déjà lancé, réessaie dans une heure' });
+    if (vsTestCache && Date.now() - vsTestCache.t < 3600000) return res.json(vsTestCache.v);
+
+    const sites = VS_DOMAINES_STATS.concat(VS_DOMAINES_SECOURS, ['transfermarkt.com']);
+    const tester = async (domaine) => {
+      try {
+        const r = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+          body: JSON.stringify({
+            model: ANTHROPIC_MODEL, max_tokens: 200,
+            tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 1, allowed_domains: [domaine] }],
+            messages: [{ role: 'user', content: 'Cherche les statistiques de carrière de Cristiano Ronaldo (passes décisives). Réponds seulement OK.' }],
+          }),
+          signal: AbortSignal.timeout(40000),
+        });
+        const d = await r.json();
+        if (!r.ok) {
+          const msg = (d && d.error && d.error.message) || '';
+          return { domaine, etat: /not accessible/i.test(msg) ? 'bloqué pour l’IA' : 'erreur', detail: msg.slice(0, 120) };
+        }
+        let pages = 0;
+        (d.content || []).forEach((b) => { if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) pages += b.content.filter((x) => x.url && x.url.includes(domaine)).length; });
+        return { domaine, etat: pages > 0 ? 'accessible, pages trouvées' : 'accessible, mais aucune page trouvée', pages };
+      } catch (e) {
+        return { domaine, etat: 'erreur', detail: String(e.message).slice(0, 80) };
+      }
+    };
+    const resultats = await Promise.all(sites.map(tester));
+    const v = { date: new Date().toISOString(), resultats };
+    vsTestCache = { t: Date.now(), v };
+    res.json(v);
+  } catch (e) {
+    res.status(500).json({ erreur: 'test impossible' });
+  }
+});
 // ===== fin VS =====
-
-
 
 
 
