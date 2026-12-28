@@ -788,7 +788,7 @@ app.get('/api/vs-chiffre', async (req, res) => {
     const mode = req.query.mode === 'alltime' ? 'alltime' : 'activite';
     if (joueur.length < 2 || joueur.length > 80 || /https?:|[<>{}]/.test(joueur) || !VS_DEFS[critere]) return res.status(400).json({ erreur: 'demande invalide' });
 
-    const cle = `v2|${vsNormCle(joueur)}|${critere}|${mode}`;
+    const cle = `v3|${vsNormCle(joueur)}|${critere}|${mode}`;
     const maintenant = Date.now();
 
     // 1) en mémoire (Supabase) : 7 jours si trouvé, 1 jour si introuvable
@@ -822,7 +822,7 @@ app.get('/api/vs-chiffre', async (req, res) => {
         r = await fetch('https://api.anthropic.com/v1/messages', {
           method: 'POST',
           headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-          body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 600, tools: [outilCourant], messages: [{ role: 'user', content: consigne }] }),
+          body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 1500, tools: [outilCourant], messages: [{ role: 'user', content: consigne }] }),
           signal: AbortSignal.timeout(45000),
         });
         d = await r.json();
@@ -840,30 +840,34 @@ app.get('/api/vs-chiffre', async (req, res) => {
       const urlsVues = new Set();
       blocs.forEach((b) => { if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach((x) => x.url && urlsVues.add(x.url)); });
       const texte = blocs.filter((b) => b.type === 'text').map((b) => b.text).join('\n');
-      const m = texte.match(/\{[\s\S]*\}/);
+      // le dernier objet JSON contenant "valeur" (le texte peut contenir d'autres accolades)
+      const candidats = texte.match(/\{[^{}]*"valeur"[^{}]*\}/g) || [];
       let o = {};
-      try { o = m ? JSON.parse(m[0]) : {}; } catch (e) { o = {}; }
+      let lisible = false;
+      try { if (candidats.length) { o = JSON.parse(candidats[candidats.length - 1]); lisible = true; } } catch (e) { o = {}; }
+      if (!lisible) console.error('vs-chiffre : réponse sans JSON lisible :', texte.slice(0, 300) || '(aucun texte)', '| stop:', d.stop_reason);
       let valeur = typeof o.valeur === 'number' && Number.isFinite(o.valeur) && o.valeur >= 0 && o.valeur < 5000 ? Math.round(o.valeur) : null;
       let src = typeof o.source === 'string' && /^https:\/\//.test(o.source) ? o.source : null;
       if (src && !urlsVues.has(src)) src = null; // la page doit avoir été réellement consultée
       if (src && motsAutorises) { let h = ''; try { h = new URL(src).hostname; } catch (e) { h = ''; } if (!motsAutorises.some((w) => h.includes(w))) src = null; }
       if (valeur !== null && !src) valeur = null; // un chiffre sans page source vérifiable n'est pas gardé
-      return { valeur, src, note: typeof o.note === 'string' ? o.note.slice(0, 200) : '' };
+      return { valeur, src, lisible, note: lisible ? (typeof o.note === 'string' ? o.note.slice(0, 200) : '') : 'réponse illisible de l\'IA' };
     };
 
     const refRegle = `Règles : la recherche est limitée à des sites de statistiques reconnus (${surStats ? VS_DOMAINES_STATS.join(', ') : 'Wikipédia, section palmarès'}). Prends le total de carrière toutes compétitions officielles (clubs + équipe nationale A) sur UNE seule page, de préférence celle qui écrit clairement ce total ; additionne les lignes clubs et sélection d'une même page si le total n'est pas écrit. Ne mélange jamais plusieurs sites. N'estime rien et ne te fie pas à ta mémoire. Si le chiffre n'est pas clairement écrit ou calculable sur une page, réponds null.`;
-    let { valeur, src, note } = await interroger(`${quand}\n${refRegle}\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: surStats ? VS_DOMAINES_STATS : VS_DOMAINES_PALMARES });
+    let { valeur, src, note, lisible } = await interroger(`${quand}\n${refRegle}\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: surStats ? VS_DOMAINES_STATS : VS_DOMAINES_PALMARES });
     let secours = false;
     if (valeur === null && surStats) {
       const regleSecours = `Règles : la source de référence n'a pas donné le chiffre. Utilise uniquement UN de ces sites de secours : ${VS_SECOURS_NOMS}. Prends le total écrit sur une seule page de ce site, sans mélanger plusieurs sites. N'estime rien et ne te fie pas à ta mémoire. Si le chiffre n'est pas clairement écrit, réponds null.`;
       try {
         const r2 = await interroger(`${quand}\n${regleSecours}\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4 }, VS_SECOURS_MOTS);
+        if (!lisible && r2.lisible) { note = r2.note; lisible = true; }
         if (r2.valeur !== null) { valeur = r2.valeur; src = r2.src; note = ('Source de secours : ' + r2.note).slice(0, 200); secours = true; }
       } catch (e) { if (e.limite) throw e; }
     }
 
     const enreg = { cle, joueur, critere, valeur, source: src, note, trouve: valeur !== null, mis_a_jour: new Date().toISOString() };
-    try {
+    if (lisible) try {
       await fetch(`${SUPA_URL}/rest/v1/vs_cache?on_conflict=cle`, {
         method: 'POST',
         headers: { ...vsSupaEntetes(), Prefer: 'resolution=merge-duplicates,return=minimal' },
@@ -878,6 +882,7 @@ app.get('/api/vs-chiffre', async (req, res) => {
   }
 });
 // ===== fin VS =====
+
 
 
 
