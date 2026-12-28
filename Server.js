@@ -862,6 +862,14 @@ app.get('/api/vs-chiffre', async (req, res) => {
     } catch (e) { if (e.limite) throw e; console.error('vs-chiffre : source principale indisponible :', e.message); note = 'source principale indisponible'; }
     let secours = false;
     if (valeur === null && surStats) {
+      // 1b : la restriction par domaine rate parfois des pages que la recherche libre trouve : on cherche librement, mais la page doit venir de sportpremi.com
+      try {
+        const r1 = await interroger(`${quand}\nRègles : cherche « sportpremi ${joueur} stats » et utilise uniquement une page du site sportpremi.com (statistiques de carrière). Prends le total de carrière toutes compétitions sur une seule page, ou additionne clubs et sélection de cette page. N'estime rien. Si le chiffre n'est pas clairement écrit, réponds null.\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4 }, VS_DOMAINES_STATS);
+        if (!lisible && r1.lisible) { note = r1.note; lisible = true; }
+        if (r1.valeur !== null) { valeur = r1.valeur; src = r1.src; note = r1.note; }
+      } catch (e) { if (e.limite) throw e; }
+    }
+    if (valeur === null && surStats) {
       const regleSecours = `Règles : la source de référence n'a pas donné le chiffre. Utilise uniquement UN de ces sites de secours : ${VS_DOMAINES_SECOURS.join(', ')}. Prends le total écrit sur une seule page de ce site, sans mélanger plusieurs sites. N'estime rien et ne te fie pas à ta mémoire. Si le chiffre n'est pas clairement écrit, réponds null.`;
       try {
         const r2 = await interroger(`${quand}\n${regleSecours}\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: VS_DOMAINES_SECOURS }, VS_DOMAINES_SECOURS);
@@ -904,8 +912,8 @@ app.get('/api/vs-test-sources', async (req, res) => {
           headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
           body: JSON.stringify({
             model: ANTHROPIC_MODEL, max_tokens: 200,
-            tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 1, allowed_domains: [domaine] }],
-            messages: [{ role: 'user', content: 'Cherche les statistiques de carrière de Cristiano Ronaldo (passes décisives). Réponds seulement OK.' }],
+            tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 2, allowed_domains: [domaine] }],
+            messages: [{ role: 'user', content: 'Search: Cristiano Ronaldo career stats goals assists. Reply only OK.' }],
           }),
           signal: AbortSignal.timeout(40000),
         });
