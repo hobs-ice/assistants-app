@@ -767,8 +767,10 @@ const VS_DEFS = {
 };
 // Source de référence UNIQUE par type de critère : tous les joueurs sont comptés avec la même méthode.
 // Pour changer de source, modifier seulement ces deux listes de domaines.
-const VS_DOMAINES_STATS = ['transfermarkt.com', 'transfermarkt.fr', 'transfermarkt.co.uk', 'transfermarkt.de'];
-const VS_DOMAINES_PALMARES = ['en.wikipedia.org', 'fr.wikipedia.org', 'transfermarkt.com', 'transfermarkt.fr'];
+// Transfermarkt interdit l'accès aux robots d'Anthropic : il ne peut pas servir de source.
+// Si l'un de ces sites est lui aussi bloqué, le serveur le retire tout seul (voir « interroger »).
+const VS_DOMAINES_STATS = ['fbref.com', 'fotmob.com', 'espn.com', 'soccerway.com', 'sofascore.com', 'theanalyst.com', 'goal.com'];
+const VS_DOMAINES_PALMARES = ['en.wikipedia.org', 'fr.wikipedia.org'];
 const VS_STATS = ['buts', 'passes', 'selections', 'matchs', 'clean_sheets'];
 // Sites de secours si Transfermarkt ne donne rien (noms à confirmer : le serveur vérifie que le domaine de la page contient l'un de ces mots)
 const VS_SECOURS_MOTS = ['futbol', 'sportpremi'];
@@ -814,13 +816,25 @@ app.get('/api/vs-chiffre', async (req, res) => {
     const format = `Réponds uniquement par un objet JSON : {"valeur": nombre entier ou null, "source": "adresse https de la page qui donne le chiffre" ou null, "note": "une courte phrase (précision, doute, définition utilisée)"}`;
     const interroger = async (consigne, outil, motsAutorises) => {
       if (++vsChiffreJour.n > 300) { const e = new Error('limite du jour atteinte'); e.limite = true; throw e; }
-      const r = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 600, tools: [outil], messages: [{ role: 'user', content: consigne }] }),
-        signal: AbortSignal.timeout(45000),
-      });
-      const d = await r.json();
+      let outilCourant = outil;
+      let r; let d;
+      for (let essai = 0; essai < 3; essai++) {
+        r = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+          body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 600, tools: [outilCourant], messages: [{ role: 'user', content: consigne }] }),
+          signal: AbortSignal.timeout(45000),
+        });
+        d = await r.json();
+        if (r.ok) break;
+        // un site de la liste interdit l'accès aux robots d'Anthropic : on le retire de la liste et on réessaie
+        const msg = (d && d.error && d.error.message) || '';
+        const bloques = /not accessible/i.test(msg) ? (msg.match(/\[([^\]]*)\]/) || [, ''])[1].split(',').map((x) => x.replace(/['"\s]/g, '')).filter(Boolean) : [];
+        const reste = (outilCourant.allowed_domains || []).filter((x) => !bloques.includes(x));
+        if (!bloques.length || !outilCourant.allowed_domains || !reste.length || reste.length === outilCourant.allowed_domains.length) break;
+        console.error('vs-chiffre : domaines bloqués retirés :', bloques.join(', '));
+        outilCourant = { ...outilCourant, allowed_domains: reste };
+      }
       if (!r.ok) { console.error('vs-chiffre Anthropic:', JSON.stringify(d).slice(0, 300)); throw new Error('recherche impossible'); }
       const blocs = d.content || [];
       const urlsVues = new Set();
@@ -837,7 +851,7 @@ app.get('/api/vs-chiffre', async (req, res) => {
       return { valeur, src, note: typeof o.note === 'string' ? o.note.slice(0, 200) : '' };
     };
 
-    const refRegle = `Règles : la recherche est limitée à une source de référence unique (${surStats ? "Transfermarkt : totaux de carrière toutes compétitions officielles, additionne les lignes clubs et sélection si le total n'est pas écrit" : 'Wikipédia ou Transfermarkt : section palmarès'}), pour que tous les joueurs soient comptés de la même façon. Utilise uniquement ce que tu lis dans ces pages. N'estime rien et ne te fie pas à ta mémoire. Si le chiffre n'est pas clairement écrit ou calculable depuis la source de référence, réponds null. Ne mélange jamais plusieurs sources.`;
+    const refRegle = `Règles : la recherche est limitée à des sites de statistiques reconnus (${surStats ? VS_DOMAINES_STATS.join(', ') : 'Wikipédia, section palmarès'}). Prends le total de carrière toutes compétitions officielles (clubs + équipe nationale A) sur UNE seule page, de préférence celle qui écrit clairement ce total ; additionne les lignes clubs et sélection d'une même page si le total n'est pas écrit. Ne mélange jamais plusieurs sites. N'estime rien et ne te fie pas à ta mémoire. Si le chiffre n'est pas clairement écrit ou calculable sur une page, réponds null.`;
     let { valeur, src, note } = await interroger(`${quand}\n${refRegle}\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: surStats ? VS_DOMAINES_STATS : VS_DOMAINES_PALMARES });
     let secours = false;
     if (valeur === null && surStats) {
@@ -864,6 +878,7 @@ app.get('/api/vs-chiffre', async (req, res) => {
   }
 });
 // ===== fin VS =====
+
 
 
 

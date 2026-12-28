@@ -385,7 +385,7 @@ ${w.texte}`;
                   return (
                     <div>
                       {w.etat === 'vide' && <div style={{ ...S.petit, textAlign: 'center', marginTop: 4, color: '#ffb36b' }}>Introuvable{w.note ? ` : ${w.note}` : ''}</div>}
-                      {w.etat === 'erreur' && <div style={{ ...S.petit, textAlign: 'center', marginTop: 4, color: '#ffb36b' }}>⚠️ Recherche impossible : {w.note || 'erreur'}</div>}
+                      {w.etat === 'erreur' && <div style={{ ...S.petit, textAlign: 'center', marginTop: 4, color: '#ffb36b' }}>⚠️ Recherche impossible{w.note && w.note !== 'recherche impossible' ? ` : ${w.note}` : ''}</div>}
                       <button style={{ ...S.bouton(false), width: '100%', marginTop: 4, padding: '6px 4px', fontSize: 13 }} onClick={() => chercherChiffre(j, c)}>{w.etat === 'vide' || w.etat === 'erreur' ? '🔄 Réessayer' : '🔄 Chercher'}</button>
                     </div>
                   );
