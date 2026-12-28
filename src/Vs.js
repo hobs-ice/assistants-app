@@ -216,7 +216,7 @@ ${w.texte}`;
       if (!r.ok) throw new Error(d.erreur || 'erreur');
       if (typeof d.valeur === 'number' && Number.isFinite(d.valeur) && d.valeur >= 0 && d.valeur < 5000) {
         saisir(j, c.key, String(d.valeur));
-        setChiffresWeb((x) => ({ ...x, [k]: { etat: 'ok', source: d.source, note: d.note, cache: d.cache, date: d.date } }));
+        setChiffresWeb((x) => ({ ...x, [k]: { etat: 'ok', source: d.source, note: d.note, cache: d.cache, date: d.date, secours: d.secours } }));
       } else {
         setChiffresWeb((x) => ({ ...x, [k]: { etat: 'vide', note: d.note } }));
       }
@@ -378,14 +378,17 @@ ${w.texte}`;
                 {modifiee(j, c.key) && <div style={{ fontSize: 11, color: '#e0702b', textAlign: 'center' }}>modifié</div>}
                 {mode !== 'saison' && CRITERES_WEB.includes(c.key) && (() => {
                   const w = chiffresWeb[`${j.id}|${c.key}`] || {};
-                  if (valeurTexte(j, c.key) === '' && w.etat !== 'charge') {
-                    return <button style={{ ...S.bouton(false), width: '100%', marginTop: 4, padding: '6px 4px', fontSize: 13 }} onClick={() => chercherChiffre(j, c)}>🔄 Chercher</button>;
-                  }
+                  const vide = valeurTexte(j, c.key) === '';
                   if (w.etat === 'charge') return <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>⏳ Recherche…</div>;
-                  if (w.etat === 'ok') return <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>🔄 trouvé par l'IA{w.cache ? ' (en mémoire)' : ''}{w.source ? <> · <a href={w.source} target="_blank" rel="noreferrer" style={{ color: '#8fb4ff' }}>source</a></> : null}</div>;
-                  if (w.etat === 'vide') return <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>Introuvable{w.note ? ` : ${w.note}` : ''}</div>;
-                  if (w.etat === 'erreur') return <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>⚠️ Recherche impossible</div>;
-                  return null;
+                  if (w.etat === 'ok' && !vide) return <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>🔄 trouvé par l'IA{w.secours ? ' · ⚠️ source de secours, pas la même que les autres' : ''}{w.cache ? ' (en mémoire)' : ''}{w.source ? <> · <a href={w.source} target="_blank" rel="noreferrer" style={{ color: '#8fb4ff' }}>source</a></> : null}</div>;
+                  if (!vide) return null;
+                  return (
+                    <div>
+                      {w.etat === 'vide' && <div style={{ ...S.petit, textAlign: 'center', marginTop: 4, color: '#ffb36b' }}>Introuvable{w.note ? ` : ${w.note}` : ''}</div>}
+                      {w.etat === 'erreur' && <div style={{ ...S.petit, textAlign: 'center', marginTop: 4, color: '#ffb36b' }}>⚠️ Recherche impossible : {w.note || 'erreur'}</div>}
+                      <button style={{ ...S.bouton(false), width: '100%', marginTop: 4, padding: '6px 4px', fontSize: 13 }} onClick={() => chercherChiffre(j, c)}>{w.etat === 'vide' || w.etat === 'erreur' ? '🔄 Réessayer' : '🔄 Chercher'}</button>
+                    </div>
+                  );
                 })()}
               </div>
             ))}

@@ -765,6 +765,14 @@ const VS_DEFS = {
   ligue_champions: "le nombre de Ligues des champions de l'UEFA (ou Coupes d'Europe des clubs champions) gagnées comme joueur",
   coupe_monde: 'le nombre de Coupes du monde (FIFA) gagnées comme joueur de l\'effectif',
 };
+// Source de référence UNIQUE par type de critère : tous les joueurs sont comptés avec la même méthode.
+// Pour changer de source, modifier seulement ces deux listes de domaines.
+const VS_DOMAINES_STATS = ['transfermarkt.com', 'transfermarkt.fr', 'transfermarkt.co.uk', 'transfermarkt.de'];
+const VS_DOMAINES_PALMARES = ['en.wikipedia.org', 'fr.wikipedia.org', 'transfermarkt.com', 'transfermarkt.fr'];
+const VS_STATS = ['buts', 'passes', 'selections', 'matchs', 'clean_sheets'];
+// Sites de secours si Transfermarkt ne donne rien (noms à confirmer : le serveur vérifie que le domaine de la page contient l'un de ces mots)
+const VS_SECOURS_MOTS = ['futbol', 'sportpremi'];
+const VS_SECOURS_NOMS = 'futbol.com ou sportpremi';
 const vsChiffreLimite = new Map(); // ip -> { debut, n }
 let vsChiffreJour = { jour: '', n: 0 };
 
@@ -778,7 +786,7 @@ app.get('/api/vs-chiffre', async (req, res) => {
     const mode = req.query.mode === 'alltime' ? 'alltime' : 'activite';
     if (joueur.length < 2 || joueur.length > 80 || /https?:|[<>{}]/.test(joueur) || !VS_DEFS[critere]) return res.status(400).json({ erreur: 'demande invalide' });
 
-    const cle = `${vsNormCle(joueur)}|${critere}|${mode}`;
+    const cle = `v2|${vsNormCle(joueur)}|${critere}|${mode}`;
     const maintenant = Date.now();
 
     // 1) en mémoire (Supabase) : 7 jours si trouvé, 1 jour si introuvable
@@ -789,7 +797,7 @@ app.get('/api/vs-chiffre', async (req, res) => {
       if (l) {
         const age = maintenant - new Date(l.mis_a_jour).getTime();
         const duree = l.trouve ? 7 * 24 * 3600 * 1000 : 24 * 3600 * 1000;
-        if (age < duree) return res.json({ valeur: l.trouve ? Number(l.valeur) : null, source: l.source, note: l.note, cache: true, date: l.mis_a_jour });
+        if (age < duree) return res.json({ valeur: l.trouve ? Number(l.valeur) : null, source: l.source, note: l.note, cache: true, secours: /^Source de secours/.test(l.note || ''), date: l.mis_a_jour });
       }
     } catch (e) { /* cache indisponible : on cherche quand même */ }
 
@@ -798,43 +806,47 @@ app.get('/api/vs-chiffre', async (req, res) => {
     const lim = vsChiffreLimite.get(ip);
     if (!lim || maintenant - lim.debut > 3600000) vsChiffreLimite.set(ip, { debut: maintenant, n: 1 });
     else if (++lim.n > 15) return res.status(429).json({ erreur: 'trop de recherches, réessaie plus tard' });
+    // 3) recherche web par l'IA : d'abord la source de référence, puis (statistiques seulement) les sites de secours
     const jour = new Date().toISOString().slice(0, 10);
     if (vsChiffreJour.jour !== jour) vsChiffreJour = { jour, n: 0 };
-    if (++vsChiffreJour.n > 300) return res.status(429).json({ erreur: 'limite du jour atteinte' });
+    const surStats = VS_STATS.includes(critere);
+    const quand = `Nous sommes le ${jour}. Cherche sur le web ${VS_DEFS[critere]} du footballeur « ${joueur} » (${mode === 'alltime' ? 'carrière terminée' : 'en activité : chiffre à ce jour'}).`;
+    const format = `Réponds uniquement par un objet JSON : {"valeur": nombre entier ou null, "source": "adresse https de la page qui donne le chiffre" ou null, "note": "une courte phrase (précision, doute, définition utilisée)"}`;
+    const interroger = async (consigne, outil, motsAutorises) => {
+      if (++vsChiffreJour.n > 300) { const e = new Error('limite du jour atteinte'); e.limite = true; throw e; }
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 600, tools: [outil], messages: [{ role: 'user', content: consigne }] }),
+        signal: AbortSignal.timeout(45000),
+      });
+      const d = await r.json();
+      if (!r.ok) { console.error('vs-chiffre Anthropic:', JSON.stringify(d).slice(0, 300)); throw new Error('recherche impossible'); }
+      const blocs = d.content || [];
+      const urlsVues = new Set();
+      blocs.forEach((b) => { if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach((x) => x.url && urlsVues.add(x.url)); });
+      const texte = blocs.filter((b) => b.type === 'text').map((b) => b.text).join('\n');
+      const m = texte.match(/\{[\s\S]*\}/);
+      let o = {};
+      try { o = m ? JSON.parse(m[0]) : {}; } catch (e) { o = {}; }
+      let valeur = typeof o.valeur === 'number' && Number.isFinite(o.valeur) && o.valeur >= 0 && o.valeur < 5000 ? Math.round(o.valeur) : null;
+      let src = typeof o.source === 'string' && /^https:\/\//.test(o.source) ? o.source : null;
+      if (src && !urlsVues.has(src)) src = null; // la page doit avoir été réellement consultée
+      if (src && motsAutorises) { let h = ''; try { h = new URL(src).hostname; } catch (e) { h = ''; } if (!motsAutorises.some((w) => h.includes(w))) src = null; }
+      if (valeur !== null && !src) valeur = null; // un chiffre sans page source vérifiable n'est pas gardé
+      return { valeur, src, note: typeof o.note === 'string' ? o.note.slice(0, 200) : '' };
+    };
 
-    // 3) recherche web par l'IA
-    const consigne = `Nous sommes le ${jour}. Cherche sur le web ${VS_DEFS[critere]} du footballeur « ${joueur} » (${mode === 'alltime' ? 'carrière terminée' : 'en activité : chiffre à ce jour'}).
-Règles : utilise uniquement ce que tu lis dans les pages trouvées (Transfermarkt, Wikipédia, fédérations, sites de statistiques reconnus). N'estime rien et ne te fie pas à ta mémoire. Si le chiffre exact n'est pas clairement écrit, ou si les sources se contredisent nettement, réponds null.
-Réponds uniquement par un objet JSON : {"valeur": nombre entier ou null, "source": "adresse https de la page qui donne le chiffre" ou null, "note": "une courte phrase (précision, doute, définition utilisée)"}`;
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model: ANTHROPIC_MODEL,
-        max_tokens: 600,
-        tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }],
-        messages: [{ role: 'user', content: consigne }],
-      }),
-      signal: AbortSignal.timeout(45000),
-    });
-    const d = await r.json();
-    if (!r.ok) {
-      console.error('vs-chiffre Anthropic:', JSON.stringify(d).slice(0, 300));
-      return res.status(502).json({ erreur: 'recherche impossible' });
+    const refRegle = `Règles : la recherche est limitée à une source de référence unique (${surStats ? "Transfermarkt : totaux de carrière toutes compétitions officielles, additionne les lignes clubs et sélection si le total n'est pas écrit" : 'Wikipédia ou Transfermarkt : section palmarès'}), pour que tous les joueurs soient comptés de la même façon. Utilise uniquement ce que tu lis dans ces pages. N'estime rien et ne te fie pas à ta mémoire. Si le chiffre n'est pas clairement écrit ou calculable depuis la source de référence, réponds null. Ne mélange jamais plusieurs sources.`;
+    let { valeur, src, note } = await interroger(`${quand}\n${refRegle}\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: surStats ? VS_DOMAINES_STATS : VS_DOMAINES_PALMARES });
+    let secours = false;
+    if (valeur === null && surStats) {
+      const regleSecours = `Règles : la source de référence n'a pas donné le chiffre. Utilise uniquement UN de ces sites de secours : ${VS_SECOURS_NOMS}. Prends le total écrit sur une seule page de ce site, sans mélanger plusieurs sites. N'estime rien et ne te fie pas à ta mémoire. Si le chiffre n'est pas clairement écrit, réponds null.`;
+      try {
+        const r2 = await interroger(`${quand}\n${regleSecours}\n${format}`, { type: 'web_search_20250305', name: 'web_search', max_uses: 4 }, VS_SECOURS_MOTS);
+        if (r2.valeur !== null) { valeur = r2.valeur; src = r2.src; note = ('Source de secours : ' + r2.note).slice(0, 200); secours = true; }
+      } catch (e) { if (e.limite) throw e; }
     }
-    const blocs = d.content || [];
-    const urlsVues = new Set();
-    blocs.forEach((b) => { if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach((x) => x.url && urlsVues.add(x.url)); });
-    const texte = blocs.filter((b) => b.type === 'text').map((b) => b.text).join('\n');
-    const m = texte.match(/\{[\s\S]*\}/);
-    let o = {};
-    try { o = m ? JSON.parse(m[0]) : {}; } catch (e) { o = {}; }
-    let valeur = typeof o.valeur === 'number' && Number.isFinite(o.valeur) && o.valeur >= 0 && o.valeur < 5000 ? Math.round(o.valeur) : null;
-    // la source doit être une page réellement consultée, sinon on n'affiche pas de lien
-    let src = typeof o.source === 'string' && /^https:\/\//.test(o.source) ? o.source : null;
-    if (src && !urlsVues.has(src)) src = null;
-    if (valeur !== null && !src) valeur = null; // un chiffre sans page source vérifiable n'est pas gardé
-    const note = typeof o.note === 'string' ? o.note.slice(0, 200) : '';
 
     const enreg = { cle, joueur, critere, valeur, source: src, note, trouve: valeur !== null, mis_a_jour: new Date().toISOString() };
     try {
@@ -845,10 +857,10 @@ Réponds uniquement par un objet JSON : {"valeur": nombre entier ou null, "sourc
         signal: AbortSignal.timeout(5000),
       });
     } catch (e) { /* tant pis : le chiffre est quand même renvoyé */ }
-    res.json({ valeur, source: src, note, cache: false, date: enreg.mis_a_jour });
+    res.json({ valeur, source: src, note, secours, cache: false, date: enreg.mis_a_jour });
   } catch (e) {
     console.error('vs-chiffre:', e.message);
-    res.status(500).json({ erreur: 'recherche impossible' });
+    res.status(e.limite ? 429 : 500).json({ erreur: e.limite ? e.message : 'recherche impossible' });
   }
 });
 // ===== fin VS =====
