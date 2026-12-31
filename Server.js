@@ -1024,7 +1024,7 @@ ${String(w.texte).slice(0, 60000)}`;
     if (!rr.ok) { console.error('vs-joueur Anthropic:', JSON.stringify(dd).slice(0, 300)); throw new Error('recherche impossible'); }
     const texte = (dd.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n');
     const m = texte.match(/\{[\s\S]*\}/);
-    if (!m) throw new Error('réponse sans JSON');
+    if (!m) { console.error('vs-joueur texte IA:', JSON.stringify(dd).slice(0, 600)); throw new Error('réponse sans JSON'); }
     const o = JSON.parse(m[0]);
     const nb = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 5000 ? Math.round(v) : null);
     const valeurs = {};
