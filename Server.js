@@ -782,6 +782,13 @@ let vsChiffreJour = { jour: '', n: 0 };
 const vsNormCle = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const vsSupaEntetes = () => ({ apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' });
 
+const VS_VOLATILES = ['buts', 'passes', 'selections', 'matchs', 'clean_sheets'];
+const vsDuree = (critere, mode, trouve) => {
+  const jour = 24 * 3600 * 1000;
+  if (!trouve) return jour;
+  if (mode === 'alltime') return 90 * jour;
+  return (VS_VOLATILES.includes(critere) ? 14 : 365) * jour;
+};
 app.get('/api/vs-chiffre', async (req, res) => {
   try {
     const joueur = String(req.query.joueur || '').trim();
@@ -799,7 +806,7 @@ app.get('/api/vs-chiffre', async (req, res) => {
       const l = lignes[0];
       if (l) {
         const age = maintenant - new Date(l.mis_a_jour).getTime();
-        const duree = l.trouve ? 7 * 24 * 3600 * 1000 : 24 * 3600 * 1000;
+        const duree = vsDuree(critere, mode, l.trouve);
         if (age < duree) return res.json({ valeur: l.trouve ? Number(l.valeur) : null, source: l.source, note: l.note, cache: true, secours: /^Source de secours/.test(l.note || ''), date: l.mis_a_jour });
       }
     } catch (e) { /* cache indisponible : on cherche quand même */ }
@@ -891,6 +898,22 @@ app.get('/api/vs-chiffre', async (req, res) => {
   } catch (e) {
     console.error('vs-chiffre:', e.message);
     res.status(e.limite ? 429 : 500).json({ erreur: e.limite ? e.message : 'recherche impossible' });
+  }
+});
+
+// Chiffres déjà trouvés pour les joueurs en activité (lus par l'app pour garder la base à jour)
+let vsValeursCache = { t: 0, v: null };
+app.get('/api/vs-valeurs', async (req, res) => {
+  try {
+    if (vsValeursCache.v && Date.now() - vsValeursCache.t < 10 * 60 * 1000) return res.json(vsValeursCache.v);
+    const url = `${SUPA_URL}/rest/v1/vs_cache?cle=like.${encodeURIComponent('v3|*|activite')}&trouve=eq.true&critere=in.(buts,matchs,passes,selections)&select=joueur,critere,valeur,source,mis_a_jour&limit=2000`;
+    const r = await fetch(url, { headers: vsSupaEntetes(), signal: AbortSignal.timeout(6000) });
+    const lignes = r.ok ? await r.json() : [];
+    const v = lignes.map((l) => ({ joueur: l.joueur, critere: l.critere, valeur: Number(l.valeur), source: l.source, date: l.mis_a_jour }));
+    vsValeursCache = { t: Date.now(), v };
+    res.json(v);
+  } catch (e) {
+    res.json([]);
   }
 });
 // ----- Diagnostic : quels sites de statistiques l'IA peut-elle lire ? (à ouvrir dans Safari) -----

@@ -4,8 +4,11 @@ import React, { useMemo, useState, useEffect } from 'react';
 import DATA from './vsData.json';
 
 const POSTES = [
-  { id: 'offensif', label: '⚔️ Offensif' },
+  { id: 'ailier_gauche', label: '↖️ Ailier gauche' },
+  { id: 'offensif', label: '⚔️ Attaquant' },
+  { id: 'ailier_droit', label: '↗️ Ailier droit' },
   { id: 'defensif', label: '🛡️ Défensif' },
+  { id: 'milieu', label: '🎯 Milieu' },
   { id: 'gardien', label: '🧤 Gardien' },
 ];
 const API = 'https://assistants-app-production.up.railway.app';
@@ -93,10 +96,10 @@ export default function Vs({ getComment }) {
   const [commentaire, setCommentaire] = useState({ etat: 'rien', texte: '' });
 
   const source = mode === 'alltime' ? DATA.alltime : mode === 'activite' ? DATA.activite : DATA.saisons.find((s) => s.id === saisonId) || DATA.saisons[0];
-  const criteres = source ? source.criteres[poste] : [];
+  const criteres = source ? (source.criteres[poste] || []) : [];
   const contexte = `${mode === 'alltime' ? 'at' : mode === 'activite' ? 'ac' : saisonId}|${poste}`;
 
-  const base = useMemo(() => (source ? source.joueurs[poste] : []).map((j) => ({ ...j, id: `${contexte}|${j.nom}` })), [source, poste, contexte]);
+  const base = useMemo(() => (source ? (source.joueurs[poste] || []) : []).map((j) => ({ ...j, id: `${contexte}|${j.nom}` })), [source, poste, contexte]);
   const tous = useMemo(() => [...base, ...libres.filter((l) => l.contexte === contexte)], [base, libres, contexte]);
   const joueursChoisis = choix.map((id) => tous.find((j) => j.id === id)).filter(Boolean);
   const recherche_en_cours = joueursChoisis.some((j) => j.auto === 'charge');
@@ -150,10 +153,16 @@ export default function Vs({ getComment }) {
     const s = saisies[j.id]?.[cle];
     return s !== undefined ? s : enTexte(j.valeurs[cle]);
   };
-  const modifiee = (j, cle) => saisies[j.id]?.[cle] !== undefined && enNombre(saisies[j.id][cle]) !== (j.valeurs[cle] ?? null);
+  const modifiee = (j, cle) => {
+    if (saisies[j.id]?.[cle] === undefined) return false;
+    const n = enNombre(saisies[j.id][cle]);
+    const web = chiffresWeb[`${j.id}|${cle}`];
+    if (web && web.etat === 'ok' && n === web.valeur) return false; // chiffre trouvé par l'IA, pas tapé à la main
+    return n !== (j.valeurs[cle] ?? null);
+  };
   const saisir = (j, cle, texte) => setSaisies((s) => ({ ...s, [j.id]: { ...(s[j.id] || {}), [cle]: texte } }));
   const valeursChoisies = joueursChoisis.map((j) => Object.fromEntries(criteres.map((c) => [c.key, enNombre(valeurTexte(j, c.key))])));
-  const coefDe = (cle) => coefs[`${contexte}|${cle}`] ?? 1;
+  const coefDe = (cle) => coefs[`${contexte}|${cle}`] ?? ((criteres.find((c) => c.key === cle) || {}).coefDefaut ?? 1);
 
   // Préremplissage d'un joueur libre : texte Wikipédia (serveur) puis extraction par l'IA, jamais de calcul par l'IA.
   const lancerRecherche = async (id, nom, poste_, criteresCourants, sansDrapeau, titre) => {
@@ -165,7 +174,7 @@ export default function Vs({ getComment }) {
       if (!r.ok || !w.texte) throw new Error(w.erreur || 'introuvable');
       etapeEnCours = 'IA';
       const liste = criteresCourants.map((c) => `- ${c.key} : ${c.label}`).join('\n');
-      const prompt = `Tu extrais des statistiques de football depuis le texte Wikipédia ci-dessous (page « ${w.titre} »). Joueur demandé : ${nom} (poste : ${poste_}).
+      const prompt = `Tu extrais des statistiques de football depuis le texte Wikipédia ci-dessous (page « ${w.titre} »). Joueur demandé : ${nom} (poste : ${String(poste_).replace('_', ' ')}).
 Réponds uniquement par un objet JSON de la forme {"valeurs":{...},"matchs_total":nombre ou null,"pays":"code ISO à 2 lettres" ou null,"remarques":"..."}.
 Clés de "valeurs" (mets null si le chiffre n'est pas clairement écrit dans le texte ; n'estime jamais et n'utilise pas ta mémoire) :
 ${liste}
@@ -216,7 +225,7 @@ ${w.texte}`;
       if (!r.ok) throw new Error(d.erreur || 'erreur');
       if (typeof d.valeur === 'number' && Number.isFinite(d.valeur) && d.valeur >= 0 && d.valeur < 5000) {
         saisir(j, c.key, String(d.valeur));
-        setChiffresWeb((x) => ({ ...x, [k]: { etat: 'ok', source: d.source, note: d.note, cache: d.cache, date: d.date, secours: d.secours } }));
+        setChiffresWeb((x) => ({ ...x, [k]: { etat: 'ok', valeur: d.valeur, source: d.source, note: d.note, cache: d.cache, date: d.date, secours: d.secours } }));
       } else {
         setChiffresWeb((x) => ({ ...x, [k]: { etat: 'vide', note: d.note } }));
       }
@@ -246,32 +255,44 @@ ${w.texte}`;
   const resultat = etape === 3 ? calculerPodium(joueursChoisis, criteres, Object.fromEntries(criteres.map((c) => [c.key, coefDe(c.key)])), valeursChoisies) : null;
   const classes = resultat ? joueursChoisis.map((j, i) => ({ j, i, ...resultat.lignes[i] })).sort((a, b) => b.score - a.score) : [];
 
+  // sources différentes : pour chaque critère utilisé, d'où vient le chiffre de chaque joueur (base / trouvé sur un site)
+  const origineChiffre = (j, i, key) => {
+    const w = chiffresWeb[`${j.id}|${key}`] || {};
+    const v = valeursChoisies[i] ? valeursChoisies[i][key] : null;
+    if (w.etat === 'ok' && w.source && Number(v) === w.valeur) { let h = ''; try { h = new URL(w.source).hostname.replace(/^www\./, ''); } catch (e) { h = 'un site web'; } return h; }
+    return 'notre base';
+  };
+  const avertissementsSources = resultat ? criteres.filter((c) => coefDe(c.key) > 0 && !resultat.ignores.includes(c.label)).map((c) => {
+    const o = joueursChoisis.map((j, i) => ({ nom: j.nom, src: origineChiffre(j, i, c.key) }));
+    return new Set(o.map((x) => x.src)).size > 1 && o.some((x) => x.src !== 'notre base') ? { label: c.label, o } : null;
+  }).filter(Boolean) : [];
+
   const demanderCommentaire = async () => {
     if (!getComment) return;
     setCommentaire({ etat: 'charge', texte: '' });
     const lignes = classes.map((c) => `${c.rang}. ${c.j.nom} : ${fr1(c.score)}/100`).join('\n');
-    const prompt = `Voici le classement d'un VS de football (${mode === 'alltime' ? 'All Time, carrière terminée' : mode === 'activite' ? 'joueurs en activité, carrière à ce jour' : 'saison ' + saisonId}, poste : ${poste}), calculé par l'application selon les coefficients et les chiffres de l'utilisateur :\n${lignes}\nÉcris un commentaire de 4 phrases maximum, en français, sur ce podium. Ne recalcule rien, ne change pas le classement, n'invente aucun chiffre.`;
+    const prompt = `Voici le classement d'un VS de football (${mode === 'alltime' ? 'All Time, carrière terminée' : mode === 'activite' ? 'joueurs en activité, carrière à ce jour' : 'saison ' + saisonId}, poste : ${String(poste).replace('_', ' ')}), calculé par l'application selon les coefficients et les chiffres de l'utilisateur :\n${lignes}\nÉcris un commentaire de 4 phrases maximum, en français, sur ce podium. Ne recalcule rien, ne change pas le classement, n'invente aucun chiffre.`;
     try { setCommentaire({ etat: 'ok', texte: await getComment(prompt) }); } catch (e) { setCommentaire({ etat: 'erreur', texte: "Le commentaire n'a pas pu être généré." }); }
   };
 
   // ---------------- Écran 1 : choix ----------------
   const ecran1 = (
     <div>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-        <button style={S.bouton(mode === 'alltime')} onClick={() => changerContexte(() => setMode('alltime'))}>All Time</button>
-        <button style={S.bouton(mode === 'activite')} onClick={() => changerContexte(() => setMode('activite'))}>En activité</button>
-        <button style={S.bouton(mode === 'saison', !DATA.saisons.length)} onClick={() => DATA.saisons.length && changerContexte(() => setMode('saison'))}>Saison</button>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 8 }}>
+        <button style={{ ...S.bouton(mode === 'alltime'), padding: '10px 4px', fontSize: 14, textAlign: 'center' }} onClick={() => changerContexte(() => setMode('alltime'))}>All Time</button>
+        <button style={{ ...S.bouton(mode === 'activite'), padding: '10px 4px', fontSize: 14, textAlign: 'center' }} onClick={() => changerContexte(() => setMode('activite'))}>En activité</button>
+        <button style={{ ...S.bouton(mode === 'saison', !DATA.saisons.length), padding: '10px 4px', fontSize: 14, textAlign: 'center' }} onClick={() => DATA.saisons.length && changerContexte(() => setMode('saison'))}>Saison</button>
         {mode === 'saison' && (
-          <select value={saisonId} onChange={(e) => changerContexte(() => setSaisonId(e.target.value))} style={{ ...S.champ, width: 'auto', fontSize: 14, background: '#1b1f3a' }}>
+          <select value={saisonId} onChange={(e) => changerContexte(() => setSaisonId(e.target.value))} style={{ ...S.champ, width: 'auto', gridColumn: '1 / -1', fontSize: 14, background: '#1b1f3a' }}>
             {DATA.saisons.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
         )}
       </div>
-      <div style={{ display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
-        {POSTES.map((p) => <button key={p.id} style={S.bouton(poste === p.id)} onClick={() => changerContexte(() => setPoste(p.id))}>{p.label}</button>)}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 10 }}>
+        {POSTES.map((p) => <button key={p.id} style={{ ...S.bouton(poste === p.id), padding: '10px 4px', fontSize: 14, textAlign: 'center' }} onClick={() => changerContexte(() => setPoste(p.id))}>{p.label}</button>)}
       </div>
       <div style={{ ...S.petit, marginBottom: 6 }}>
-        {mode === 'alltime' ? 'All Time : joueurs à la carrière terminée, chiffres figés.' : mode === 'activite' ? `En activité : chiffres de carrière au ${source.date}, ils évoluent chaque saison.` : `${source.label} (août à juin).`} Milieux = offensif.
+        {mode === 'alltime' ? 'All Time : joueurs à la carrière terminée, chiffres figés.' : mode === 'activite' ? `En activité : chiffres de carrière au ${source.date}, ils évoluent chaque saison.` : `${source.label} (août à juin).`}
       </div>
       <input style={{ ...S.champ, marginBottom: 8 }} placeholder="🔎 Rechercher un joueur" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
       <div style={{ ...S.carte, padding: 0, maxHeight: 280, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
@@ -376,16 +397,16 @@ ${w.texte}`;
               <div key={j.id} style={{ width: `${100 / joueursChoisis.length}%` }}>
                 <input style={{ ...S.champ, textAlign: 'center', borderColor: modifiee(j, c.key) ? '#e0702b' : undefined, opacity: coefDe(c.key) === 0 ? 0.5 : 1 }} inputMode="decimal" placeholder="—" value={valeurTexte(j, c.key)} onChange={(e) => saisir(j, c.key, e.target.value)} />
                 {modifiee(j, c.key) && <div style={{ fontSize: 11, color: '#e0702b', textAlign: 'center' }}>modifié</div>}
+                {!(mode !== 'saison' && CRITERES_WEB.includes(c.key)) && valeurTexte(j, c.key) === '' && <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>Chiffre difficile à trouver automatiquement : tape-le si tu le connais.</div>}
                 {mode !== 'saison' && CRITERES_WEB.includes(c.key) && (() => {
                   const w = chiffresWeb[`${j.id}|${c.key}`] || {};
                   const vide = valeurTexte(j, c.key) === '';
                   if (w.etat === 'charge') return <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>⏳ Recherche…</div>;
-                  if (w.etat === 'ok' && !vide) return <div style={{ ...S.petit, textAlign: 'center', marginTop: 4 }}>🔄 trouvé par l'IA{w.secours ? ' · ⚠️ source de secours, pas la même que les autres' : ''}{w.cache ? ' (en mémoire)' : ''}{w.source ? <> · <a href={w.source} target="_blank" rel="noreferrer" style={{ color: '#8fb4ff' }}>source</a></> : null}</div>;
                   if (!vide) return null;
                   return (
                     <div>
-                      {w.etat === 'vide' && <div style={{ ...S.petit, textAlign: 'center', marginTop: 4, color: '#ffb36b' }}>Introuvable{w.note ? ` : ${w.note}` : ''}</div>}
-                      {w.etat === 'erreur' && <div style={{ ...S.petit, textAlign: 'center', marginTop: 4, color: '#ffb36b' }}>⚠️ Recherche impossible{w.note && w.note !== 'recherche impossible' ? ` : ${w.note}` : ''}</div>}
+                      {w.etat === 'vide' && <div style={{ ...S.petit, textAlign: 'center', marginTop: 4, color: '#ffb36b' }}>Introuvable sur les sites de référence. Cherche le chiffre toi-même et tape-le dans la case.</div>}
+                      {w.etat === 'erreur' && <div style={{ ...S.petit, textAlign: 'center', marginTop: 4, color: '#ffb36b' }}>⚠️ Recherche impossible pour le moment. Réessaie, ou tape le chiffre toi-même.</div>}
                       <button style={{ ...S.bouton(false), width: '100%', marginTop: 4, padding: '6px 4px', fontSize: 13 }} onClick={() => chercherChiffre(j, c)}>{w.etat === 'vide' || w.etat === 'erreur' ? '🔄 Réessayer' : '🔄 Chercher'}</button>
                     </div>
                   );
@@ -395,11 +416,19 @@ ${w.texte}`;
           </div>
         </div>
       ))}
-      {joueursChoisis.filter((j) => j.doute || j.source).map((j) => (
+      {joueursChoisis.filter((j) => j.doute || j.source || criteres.some((c) => (chiffresWeb[`${j.id}|${c.key}`] || {}).etat === 'ok')).map((j) => (
         <details key={j.id} style={{ ...S.petit, marginBottom: 6 }}>
           <summary>ℹ️ {j.nom} : source et points à vérifier</summary>
           {j.source && <div><a href={j.source} target="_blank" rel="noreferrer" style={{ color: '#8fb4ff' }}>Page Wikipédia</a></div>}
           {j.doute && <div style={{ marginTop: 4 }}>{j.doute}</div>}
+          {criteres.filter((c) => (chiffresWeb[`${j.id}|${c.key}`] || {}).etat === 'ok').map((c) => {
+            const w = chiffresWeb[`${j.id}|${c.key}`];
+            return (
+              <div key={c.key} style={{ marginTop: 4 }}>
+                🔄 {c.label} : {w.valeur} trouvé par l'IA{w.secours ? ' (⚠️ source de secours)' : ''}{w.source ? <> · <a href={w.source} target="_blank" rel="noreferrer" style={{ color: '#8fb4ff' }}>source</a></> : null}{w.note ? <div style={{ opacity: 0.8 }}>{w.note}</div> : null}
+              </div>
+            );
+          })}
         </details>
       ))}
       <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
@@ -430,12 +459,17 @@ ${w.texte}`;
         ))
       )}
       {resultat.ignores.length > 0 && <div style={{ ...S.petit, marginBottom: 8 }}>⚠️ Critères ignorés (case vide) : {resultat.ignores.join(', ')}.</div>}
+      {avertissementsSources.length > 0 && (
+        <div style={{ ...S.petit, marginBottom: 8, color: '#ffb36b' }}>
+          ⚠️ * Sources différentes : à comparer avec prudence, les sites ne comptent pas toujours de la même façon.
+        </div>
+      )}
       <details style={S.carte}>
         <summary style={{ fontWeight: 600 }}>Détail des points</summary>
         <div style={{ ...S.petit, margin: '6px 0' }}>Pour chaque critère : le meilleur des joueurs comparés = 100 %, les autres au prorata, multiplié par le coefficient. Score = total divisé par la somme des coefficients utilisés.</div>
         {criteres.filter((c) => coefDe(c.key) > 0).map((c) => (
           <div key={c.key} style={{ marginBottom: 8, fontSize: 13 }}>
-            <div style={{ fontWeight: 600 }}>{c.label} (coef {coefDe(c.key)})</div>
+            <div style={{ fontWeight: 600 }}>{c.label}{avertissementsSources.some((w) => w.label === c.label) ? ' *' : ''} (coef {coefDe(c.key)})</div>
             {classes.map((x) => {
               const d = x.detail[c.key];
               return <div key={x.j.id}>{x.j.drapeau} {x.j.nom} : {enTexte(valeursChoisies[x.i][c.key]) || '—'}{d ? ` → ${Math.round(d.pct)} % → ${fr1(d.pts)} pts` : ' → ignoré'}</div>;

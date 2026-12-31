@@ -52,6 +52,7 @@
     ]
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.0.0"
+    "@capacitor/cli": "^8.0.0",
+    "xlsx": "^0.18.5"
   }
 }

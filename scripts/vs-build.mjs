@@ -20,30 +20,36 @@ const CRITERES_ALLTIME = {
     C('ligue_champions', 'Ligues des champions gagnées', col('Ligue des champions (nb)')),
     C('trophees_sel', 'Autres trophées de sélection (hors Coupe du monde)', { diff: ['Trophées sélection', 'Coupe du monde (nb)'] }),
     C('coupe_monde', 'Coupes du monde gagnées', col('Coupe du monde (nb)')),
-    C('titres', 'Titres de meilleur joueur (continent + championnat)', { somme: ['Meilleur joueur continental (nb)', 'Meilleur joueur championnat (nb)'] }),
+    C('titres', 'Titres individuels (continent, championnat, pays)', { somme: ['Meilleur joueur continental (nb)', 'Meilleur joueur championnat (nb)'] }),
     C('buts_match', 'Buts par match', { ratio: ['Buts carrière', 'Matchs carrière (approx.)'] }, { decimales: 2 }),
+    C('prix_club', 'Prix de meilleur joueur du club', col('Meilleur joueur du club (nb)'), { coefDefaut: 0 }),
   ],
   defensif: [
-    C('selections', 'Sélections', col('Sélections')),
     C('matchs', 'Matchs de carrière', col('Matchs carrière (approx.)')),
     C('buts', 'Buts en carrière', col('Buts carrière')),
+    C('passes', 'Passes décisives', col('Passes décisives')),
     C('trophees_clubs', 'Autres trophées de clubs (hors Ligue des champions)', { diff: ['Trophées clubs', 'Ligue des champions (nb)'] }),
     C('ligue_champions', 'Ligues des champions gagnées', col('Ligue des champions (nb)')),
     C('trophees_sel', 'Autres trophées de sélection (hors Coupe du monde)', { diff: ['Trophées sélection', 'Coupe du monde (nb)'] }),
     C('coupe_monde', 'Coupes du monde gagnées', col('Coupe du monde (nb)')),
-    C('titres', 'Titres de meilleur défenseur / joueur', col('Titres meilleur défenseur / joueur (nb)')),
+    C('titres', 'Titres individuels (continent, championnat, pays)', { somme: ['Meilleur joueur continental (nb)', 'Meilleur joueur championnat (nb)'] }),
+    C('prix_club', 'Prix de meilleur joueur du club', col('Meilleur joueur du club (nb)'), { coefDefaut: 0 }),
   ],
   gardien: [
-    C('selections', 'Sélections', col('Sélections')),
     C('matchs', 'Matchs de carrière', col('Matchs carrière (approx.)')),
-    C('clean_sheets', 'Matchs sans encaisser (clean sheets)', col('Clean sheets (si dispo)')),
+    C('clean_sheets', 'Matchs sans encaisser (clean sheets)', col('Clean sheets (nb)')),
+    C('yachine', 'Trophées Yachine / meilleur gardien', col('Trophée Yachine / meilleur gardien (nb)')),
     C('trophees_clubs', 'Autres trophées de clubs (hors Ligue des champions)', { diff: ['Trophées clubs', 'Ligue des champions (nb)'] }),
     C('ligue_champions', 'Ligues des champions gagnées', col('Ligue des champions (nb)')),
     C('trophees_sel', 'Autres trophées de sélection (hors Coupe du monde)', { diff: ['Trophées sélection', 'Coupe du monde (nb)'] }),
     C('coupe_monde', 'Coupes du monde gagnées', col('Coupe du monde (nb)')),
-    C('titres', 'Titres de meilleur gardien', col('Titres meilleur gardien (nb)')),
+    C('titres', 'Titres individuels (continent, championnat, pays)', { somme: ['Meilleur joueur continental (nb)', 'Meilleur joueur championnat (nb)'] }),
+    C('prix_club', 'Prix de meilleur joueur du club', col('Meilleur joueur du club (nb)'), { coefDefaut: 0 }),
   ],
 };
+CRITERES_ALLTIME.ailier_gauche = CRITERES_ALLTIME.offensif;
+CRITERES_ALLTIME.ailier_droit = CRITERES_ALLTIME.offensif;
+CRITERES_ALLTIME.milieu = CRITERES_ALLTIME.offensif;
 const CRITERES_SAISON = {
   offensif: [
     C('buts', 'Buts', col('Buts')),
@@ -66,6 +72,12 @@ const CRITERES_SAISON = {
   ],
 };
 
+CRITERES_SAISON.ailier_gauche = CRITERES_SAISON.offensif;
+CRITERES_SAISON.ailier_droit = CRITERES_SAISON.offensif;
+CRITERES_SAISON.milieu = CRITERES_SAISON.offensif;
+const POSTES = ['offensif', 'ailier_gauche', 'ailier_droit', 'milieu', 'defensif', 'gardien'];
+const vide = () => Object.fromEntries(POSTES.map((p) => [p, []]));
+
 // ---------- utilitaires ----------
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const nombre = (v) => {
@@ -77,6 +89,7 @@ const drapeau = (code) => {
   if (!code) return '🏳️';
   if (code === 'GB-ENG') return String.fromCodePoint(0x1f3f4, 0xe0067, 0xe0062, 0xe0065, 0xe006e, 0xe0067, 0xe007f);
   if (code === 'GB-SCT') return String.fromCodePoint(0x1f3f4, 0xe0067, 0xe0062, 0xe0073, 0xe0063, 0xe0074, 0xe007f);
+  if (code === 'GB-WLS') return String.fromCodePoint(0x1f3f4, 0xe0067, 0xe0062, 0xe0077, 0xe006c, 0xe0073, 0xe007f);
   return [...code.toUpperCase()].map((c) => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65)).join('');
 };
 const manquants = new Set();
@@ -129,10 +142,10 @@ function joueursDe(lignes, criteres, mode) {
 function iPoste(l, idx) {
   const i = idx['categorie vs'];
   if (i === undefined) return null;
-  const p = norm(l[i]);
-  return ['offensif', 'defensif', 'gardien'].includes(p) ? p : null;
+  const p = norm(l[i]).replace(/\s+/g, '_');
+  return POSTES.includes(p) ? p : null;
 }
-const clesCriteres = (obj) => Object.fromEntries(Object.entries(obj).map(([p, cs]) => [p, cs.map(({ key, label, bas, decimales }) => ({ key, label, bas: !!bas, decimales: decimales ?? 0 }))]));
+const clesCriteres = (obj) => Object.fromEntries(Object.entries(obj).map(([p, cs]) => [p, cs.map(({ key, label, bas, decimales, coefDefaut }) => ({ key, label, bas: !!bas, decimales: decimales ?? 0, ...(coefDefaut !== undefined ? { coefDefaut } : {}) }))]));
 
 // ---------- construction ----------
 export function construire(feuilles) {
@@ -142,13 +155,13 @@ export function construire(feuilles) {
   const dateFr = aujourdhui.toLocaleDateString('fr-FR');
   const sortie = {
     genere: aujourdhui.toISOString().slice(0, 10),
-    alltime: { date: dateFr, criteres: clesCriteres(CRITERES_ALLTIME), joueurs: { offensif: [], defensif: [], gardien: [] } },
-    activite: { date: dateFr, criteres: clesCriteres(CRITERES_ALLTIME), joueurs: { offensif: [], defensif: [], gardien: [] } },
+    alltime: { date: dateFr, criteres: clesCriteres(CRITERES_ALLTIME), joueurs: vide() },
+    activite: { date: dateFr, criteres: clesCriteres(CRITERES_ALLTIME), joueurs: vide() },
     saisons: [],
   };
-  const feuillesAT = { offensif: trouve(/^attaquants/), defensif: trouve(/^defenseurs/), gardien: trouve(/^gardiens/) };
+  const feuillesAT = { offensif: trouve(/^attaquants/), ailier_gauche: trouve(/^ailiers? gauches?/), ailier_droit: trouve(/^ailiers? droits?/), milieu: trouve(/^milieux?/), defensif: trouve(/^defenseurs/), gardien: trouve(/^gardiens/) };
   for (const [poste, nom] of Object.entries(feuillesAT)) {
-    if (!nom) { console.warn(`⚠️  Onglet All Time introuvable pour « ${poste} »`); continue; }
+    if (!nom) { console.warn(`ℹ️  Pas d'onglet All Time pour « ${poste} » (poste vide pour l'instant)`); continue; }
     const lignes = joueursDe(feuilles[nom], CRITERES_ALLTIME[poste], 'alltime');
     if (!feuilles[nom][0].some((h) => norm(h) === 'actif')) console.warn(`⚠️  Colonne « Actif » absente dans l'onglet « ${nom} » : tous les joueurs vont dans All Time.`);
     sortie.alltime.joueurs[poste] = lignes.filter((x) => !x.actif).map((x) => x.j);
@@ -156,7 +169,7 @@ export function construire(feuilles) {
   }
   for (const nom of noms.filter((n) => /^saison \d{4}-\d{4}$/.test(norm(n)))) {
     const id = nom.match(/\d{4}-\d{4}/)[0];
-    const joueurs = { offensif: [], defensif: [], gardien: [] };
+    const joueurs = vide();
     // les critères sont les mêmes pour chaque poste ; le poste vient de « Catégorie VS »
     for (const poste of Object.keys(joueurs)) {
       joueursDe(feuilles[nom], CRITERES_SAISON[poste], 'saison').filter((x) => x.poste === poste).forEach((x) => joueurs[poste].push(x.j));
