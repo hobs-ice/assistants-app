@@ -134,6 +134,7 @@ function joueursDe(lignes, criteres, mode) {
     const source = typeof l[iSource] === 'string' && l[iSource].startsWith('http') ? l[iSource] : null;
     const j = { nom: String(nom), drapeau: drapeau(code), source, doute: iDoute !== undefined && l[iDoute] ? String(l[iDoute]) : null, valeurs: {} };
     for (const c of criteres) j.valeurs[c.key] = valeur(c, l, idx);
+    if (mode !== 'saison' && idx[norm('Matchs carrière (approx.)')] !== undefined) j.matchs = nombre(l[idx[norm('Matchs carrière (approx.)')]]);
     if (mode === 'saison') j.club = l[idx['club']] || null;
     sortie.push({ poste: iPoste(l, idx), j, actif: iActif !== undefined && norm(l[iActif]) === 'oui' });
   }

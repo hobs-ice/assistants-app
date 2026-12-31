@@ -1,6 +1,6 @@
 // Écran « VS » : podium de 3 joueurs selon tes coefficients et tes chiffres.
 // Données : src/vsData.json (généré par `npm run vs-data`). Calcul 100 % dans le code.
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import DATA from './vsData.json';
 
 const POSTES = [
@@ -80,6 +80,46 @@ const CRITERES_WEB = ['buts', 'passes', 'selections', 'matchs', 'clean_sheets', 
 const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const nomPropre = (t) => String(t || '').replace(/\s*\(.*\)\s*$/, '').trim();
 
+// Mise à jour automatique des joueurs en activité : chiffres qui évoluent, trouvés par le serveur (table vs_cache, partagée).
+const MAJ_CLES = ['buts', 'matchs', 'passes', 'clean_sheets'];
+const MAJ_JOURS = 14; // au-delà, on redemande au serveur (qui garde la réponse 14 jours)
+// Règle d'équité : un chiffre mis à jour n'est utilisé que si TOUS les joueurs comparés l'ont (même méthode pour tous),
+// qu'il est plus récent que la base et qu'il n'est pas inférieur au chiffre de la base. Sinon, chiffres de la base pour tous.
+// « Buts par match » est recalculé quand les buts ET les matchs sont mis à jour ensemble.
+export function appliquerMajGroupe(joueurs, criteres, maj) {
+  if (!joueurs.length || joueurs.some((j) => j.libre)) return joueurs;
+  const aRatio = criteres.some((c) => c.key === 'buts_match');
+  const existe = (k) => (k === 'matchs' && aRatio) || criteres.some((c) => c.key === k);
+  const trouve = (j, k) => {
+    const m = maj[`${norm(j.titre || j.nom)}|${k}`];
+    if (!m || !(m.valeur >= 0) || String(m.date).slice(0, 10) <= DATA.genere) return null;
+    const ref = k === 'matchs' && aRatio ? j.matchs : j.valeurs[k];
+    return ref === null || ref === undefined || m.valeur >= ref ? m : null;
+  };
+  const ok = {};
+  MAJ_CLES.forEach((k) => {
+    if (!existe(k)) return;
+    const t = joueurs.map((j) => trouve(j, k));
+    if (t.every(Boolean)) ok[k] = t;
+  });
+  if (aRatio && !(ok.buts && ok.matchs && ok.matchs.every((m) => m.valeur > 0))) { delete ok.buts; delete ok.matchs; }
+  if (!Object.keys(ok).length) return joueurs;
+  return joueurs.map((j, i) => {
+    const valeurs = { ...j.valeurs };
+    const majDates = {};
+    Object.keys(ok).forEach((k) => {
+      if (k === 'matchs' && aRatio) return;
+      valeurs[k] = ok[k][i].valeur;
+      majDates[k] = ok[k][i].date;
+    });
+    if (aRatio && ok.buts && ok.matchs) {
+      valeurs.buts_match = Math.round((ok.buts[i].valeur / ok.matchs[i].valeur) * 1000) / 1000;
+      majDates.buts_match = ok.matchs[i].date;
+    }
+    return { ...j, valeurs, majDates };
+  });
+}
+
 export default function Vs({ getComment }) {
   const [etape, setEtape] = useState(1);
   const [mode, setMode] = useState('alltime'); // 'alltime' (carrière terminée), 'activite' (en activité) ou 'saison'
@@ -92,6 +132,9 @@ export default function Vs({ getComment }) {
   const [suggestions, setSuggestions] = useState([]);
   const [chiffresWeb, setChiffresWeb] = useState({}); // { 'idJoueur|cle': { etat, source, note, cache } }
   const [coefs, setCoefs] = useState({});
+  const [majWeb, setMajWeb] = useState({}); // { 'nom normalisé|critère': { valeur, date, source } } : chiffres à jour des joueurs en activité
+  const [majEnCours, setMajEnCours] = useState(0);
+  const tentativesMaj = useRef(new Set());
   const [saisies, setSaisies] = useState({}); // { idJoueur: { cle: "texte" } }
   const [commentaire, setCommentaire] = useState({ etat: 'rien', texte: '' });
 
@@ -101,7 +144,11 @@ export default function Vs({ getComment }) {
 
   const base = useMemo(() => (source ? (source.joueurs[poste] || []) : []).map((j) => ({ ...j, id: `${contexte}|${j.nom}` })), [source, poste, contexte]);
   const tous = useMemo(() => [...base, ...libres.filter((l) => l.contexte === contexte)], [base, libres, contexte]);
-  const joueursChoisis = choix.map((id) => tous.find((j) => j.id === id)).filter(Boolean);
+  const joueursChoisisBase = useMemo(() => choix.map((id) => tous.find((j) => j.id === id)).filter(Boolean), [choix, tous]);
+  const joueursChoisis = useMemo(
+    () => (mode === 'activite' ? appliquerMajGroupe(joueursChoisisBase, criteres, majWeb) : joueursChoisisBase),
+    [mode, joueursChoisisBase, criteres, majWeb]
+  );
   const recherche_en_cours = joueursChoisis.some((j) => j.auto === 'charge');
   const visibles = tous.filter((j) => j.nom.toLowerCase().includes(recherche.toLowerCase()));
 
@@ -163,6 +210,55 @@ export default function Vs({ getComment }) {
   const saisir = (j, cle, texte) => setSaisies((s) => ({ ...s, [j.id]: { ...(s[j.id] || {}), [cle]: texte } }));
   const valeursChoisies = joueursChoisis.map((j) => Object.fromEntries(criteres.map((c) => [c.key, enNombre(valeurTexte(j, c.key))])));
   const coefDe = (cle) => coefs[`${contexte}|${cle}`] ?? ((criteres.find((c) => c.key === cle) || {}).coefDefaut ?? 1);
+
+  // Au démarrage : chiffres déjà trouvés par le serveur pour les joueurs en activité
+  useEffect(() => {
+    let annule = false;
+    fetch(`${API}/api/vs-valeurs`)
+      .then((r) => r.json())
+      .then((l) => {
+        if (annule || !Array.isArray(l)) return;
+        const m = {};
+        l.forEach((x) => { if (!x.secours) m[`${norm(x.joueur)}|${x.critere}`] = { valeur: x.valeur, date: x.date, source: x.source }; });
+        setMajWeb(m);
+      })
+      .catch(() => {});
+    return () => { annule = true; };
+  }, []);
+
+  // Écran 2, mode « En activité » : on redemande automatiquement les chiffres périmés (plus de 14 jours) des critères utilisés
+  useEffect(() => {
+    if (etape !== 2 || mode !== 'activite') return;
+    const cles = new Set();
+    criteres.forEach((c) => {
+      const coef = coefs[`${contexte}|${c.key}`] ?? (c.coefDefaut ?? 1);
+      if (coef <= 0) return;
+      if (MAJ_CLES.includes(c.key)) cles.add(c.key);
+      if (c.key === 'buts_match') { cles.add('buts'); cles.add('matchs'); }
+    });
+    joueursChoisisBase.forEach((j) => {
+      if (j.libre) return;
+      const nom = j.titre || j.nom;
+      cles.forEach((k) => {
+        const m = majWeb[`${norm(nom)}|${k}`];
+        const derniere = m && String(m.date).slice(0, 10) > DATA.genere ? String(m.date).slice(0, 10) : DATA.genere;
+        if ((Date.now() - new Date(derniere).getTime()) / 86400000 < MAJ_JOURS) return;
+        const ref = `${j.id}|${k}`;
+        if (tentativesMaj.current.has(ref)) return;
+        tentativesMaj.current.add(ref);
+        setMajEnCours((n) => n + 1);
+        fetch(`${API}/api/vs-chiffre?joueur=${encodeURIComponent(nom)}&critere=${encodeURIComponent(k)}&mode=activite`)
+          .then((r) => r.json())
+          .then((d) => {
+            if (typeof d.valeur === 'number' && Number.isFinite(d.valeur) && !d.secours && d.date) {
+              setMajWeb((x) => ({ ...x, [`${norm(nom)}|${k}`]: { valeur: d.valeur, date: d.date, source: d.source } }));
+            }
+          })
+          .catch(() => {})
+          .finally(() => setMajEnCours((n) => n - 1));
+      });
+    });
+  }, [etape, mode, choix, majWeb]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Préremplissage d'un joueur libre : texte Wikipédia (serveur) puis extraction par l'IA, jamais de calcul par l'IA.
   const lancerRecherche = async (id, nom, poste_, criteresCourants, sansDrapeau, titre) => {
@@ -369,6 +465,12 @@ ${w.texte}`;
       <div style={{ ...S.petit, marginBottom: 8 }}>
         Chiffres indicatifs au {source.date}, modifiables : mets les tiens. Case vide = critère ignoré pour tous les joueurs. Coefficient 0 = critère désactivé.
       </div>
+      {majEnCours > 0 && <div style={{ ...S.carte, fontSize: 13 }}>🔄 Mise à jour des chiffres en cours…</div>}
+      {joueursChoisis.some((j) => j.majDates) && (
+        <div style={{ ...S.carte, fontSize: 13 }}>
+          🔄 Chiffres mis à jour automatiquement : {criteres.filter((c) => joueursChoisis.every((j) => j.majDates && j.majDates[c.key])).map((c) => c.label).join(', ')}. Même source pour tous les joueurs comparés.
+        </div>
+      )}
       {joueursChoisis.some((j) => j.auto === 'ok') && <div style={{ ...S.carte, fontSize: 13 }}>✨ Chiffres préremplis par l'IA d'après Wikipédia ({joueursChoisis.filter((j) => j.auto === 'ok').map((j) => j.nom).join(', ')}) : vérifie-les et corrige si besoin. Une case vide veut dire que le chiffre n'a pas été trouvé.</div>}
       {joueursChoisis.some((j) => j.auto === 'erreur') && <div style={{ ...S.carte, fontSize: 13 }}>⚠️ Préremplissage impossible pour {joueursChoisis.filter((j) => j.auto === 'erreur').map((j) => j.nom).join(', ')} : saisis les chiffres toi-même.{joueursChoisis.filter((j) => j.auto === 'erreur' && j.erreurMsg).map((j) => <div key={j.id} style={{ opacity: 0.7, marginTop: 4 }}>Détail : {j.erreurMsg}</div>)}</div>}
       <div style={{ display: 'flex', gap: 8, marginBottom: 10, justifyContent: 'space-around' }}>

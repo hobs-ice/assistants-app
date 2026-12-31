@@ -906,10 +906,10 @@ let vsValeursCache = { t: 0, v: null };
 app.get('/api/vs-valeurs', async (req, res) => {
   try {
     if (vsValeursCache.v && Date.now() - vsValeursCache.t < 10 * 60 * 1000) return res.json(vsValeursCache.v);
-    const url = `${SUPA_URL}/rest/v1/vs_cache?cle=like.${encodeURIComponent('v3|*|activite')}&trouve=eq.true&critere=in.(buts,matchs,passes,selections)&select=joueur,critere,valeur,source,mis_a_jour&limit=2000`;
+    const url = `${SUPA_URL}/rest/v1/vs_cache?cle=like.${encodeURIComponent('v3|*|activite')}&trouve=eq.true&critere=in.(buts,matchs,passes,selections,clean_sheets)&select=joueur,critere,valeur,source,note,mis_a_jour&limit=2000`;
     const r = await fetch(url, { headers: vsSupaEntetes(), signal: AbortSignal.timeout(6000) });
     const lignes = r.ok ? await r.json() : [];
-    const v = lignes.map((l) => ({ joueur: l.joueur, critere: l.critere, valeur: Number(l.valeur), source: l.source, date: l.mis_a_jour }));
+    const v = lignes.map((l) => ({ joueur: l.joueur, critere: l.critere, valeur: Number(l.valeur), source: l.source, secours: /^Source de secours/.test(l.note || ''), date: l.mis_a_jour }));
     vsValeursCache = { t: Date.now(), v };
     res.json(v);
   } catch (e) {
