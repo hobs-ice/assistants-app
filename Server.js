@@ -1017,7 +1017,7 @@ ${String(w.texte).slice(0, 60000)}`;
     const rr = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 1200, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 6000, messages: [{ role: 'user', content: prompt }] }),
       signal: AbortSignal.timeout(45000),
     });
     const dd = await rr.json();
