@@ -53,7 +53,7 @@ async function callAnthropic(model, messages, options = {}) {
     .filter(Boolean)
     .join('\n\n');
   const chat = messages.filter(m => m.role !== 'system');
-    const body = { model, max_tokens: options.maxTokens || 2000, temperature: options.temperature ?? 0.7, messages: chat };
+  const body = { model, max_tokens: options.maxTokens || 2000, messages: chat };
   if (system) body.system = system;
 
   const r = await fetch('https://api.anthropic.com/v1/messages', {
