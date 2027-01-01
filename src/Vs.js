@@ -128,6 +128,8 @@ export default function Vs({ getComment }) {
   const [recherche, setRecherche] = useState('');
   const [choix, setChoix] = useState([]); // identifiants
   const [libres, setLibres] = useState([]); // joueurs libres
+  const [partages, setPartages] = useState([]); // joueurs ajoutés par les utilisateurs (table vs_joueurs, partagée)
+  const [ajoutServeur, setAjoutServeur] = useState(''); // nom du joueur en cours de recherche par le serveur
   const [formLibre, setFormLibre] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
   const [chiffresWeb, setChiffresWeb] = useState({}); // { 'idJoueur|cle': { etat, source, note, cache } }
@@ -143,13 +145,24 @@ export default function Vs({ getComment }) {
   const contexte = `${mode === 'alltime' ? 'at' : mode === 'activite' ? 'ac' : saisonId}|${poste}`;
 
   const base = useMemo(() => (source ? (source.joueurs[poste] || []) : []).map((j) => ({ ...j, id: `${contexte}|${j.nom}` })), [source, poste, contexte]);
-  const tous = useMemo(() => [...base, ...libres.filter((l) => l.contexte === contexte)], [base, libres, contexte]);
+  const partagesCtx = useMemo(() => {
+    if (mode === 'saison') return [];
+    const dejaLa = new Set(base.map((j) => norm(j.nom)));
+    return partages
+      .filter((p) => p.mode === mode && p.poste === poste && !dejaLa.has(norm(p.nom)))
+      .map((p) => ({
+        nom: p.nom, titre: p.titre, drapeau: drapeauDeCode(p.drapeau) || '🏳️', source: p.source, doute: p.doute, partage: true, matchs: p.matchs,
+        valeurs: Object.fromEntries(criteres.map((c) => [c.key, p.valeurs && p.valeurs[c.key] !== undefined ? p.valeurs[c.key] : null])),
+        id: `${contexte}|${p.nom}`,
+      }));
+  }, [partages, mode, poste, criteres, contexte, base]);
+  const tous = useMemo(() => [...base, ...partagesCtx, ...libres.filter((l) => l.contexte === contexte)], [base, partagesCtx, libres, contexte]);
   const joueursChoisisBase = useMemo(() => choix.map((id) => tous.find((j) => j.id === id)).filter(Boolean), [choix, tous]);
   const joueursChoisis = useMemo(
     () => (mode === 'activite' ? appliquerMajGroupe(joueursChoisisBase, criteres, majWeb) : joueursChoisisBase),
     [mode, joueursChoisisBase, criteres, majWeb]
   );
-  const recherche_en_cours = joueursChoisis.some((j) => j.auto === 'charge');
+  const recherche_en_cours = joueursChoisis.some((j) => j.auto === 'charge') || !!ajoutServeur;
   const visibles = tous.filter((j) => j.nom.toLowerCase().includes(recherche.toLowerCase()));
 
   useEffect(() => {
@@ -183,6 +196,13 @@ export default function Vs({ getComment }) {
     parcourir(DATA.alltime, 'alltime', '', 'All Time');
     parcourir(DATA.activite, 'activite', '', 'En activité');
     DATA.saisons.forEach((sa) => parcourir(sa, 'saison', sa.id, sa.label));
+    partages.forEach((p) => {
+      const n = norm(p.nom);
+      if (!(n.includes(q) || q.includes(n) || q.split(' ').every((mot) => n.includes(mot)))) return;
+      const id = `${p.mode === 'alltime' ? 'at' : 'ac'}|${p.poste}|${p.nom}`;
+      if (trouves.some((t) => t.id === id)) return;
+      trouves.push({ nom: p.nom, drapeau: drapeauDeCode(p.drapeau) || '🏳️', mode: p.mode, saisonId: '', poste: p.poste, id, libelle: p.mode === 'alltime' ? 'All Time (ajouté)' : 'En activité (ajouté)' });
+    });
     // seulement le mode en cours : un joueur d'un autre mode n'est pas le même jeu de chiffres
     return trouves.filter((t) => t.mode === mode && (mode !== 'saison' || t.saisonId === saisonId));
   };
@@ -210,6 +230,16 @@ export default function Vs({ getComment }) {
   const saisir = (j, cle, texte) => setSaisies((s) => ({ ...s, [j.id]: { ...(s[j.id] || {}), [cle]: texte } }));
   const valeursChoisies = joueursChoisis.map((j) => Object.fromEntries(criteres.map((c) => [c.key, enNombre(valeurTexte(j, c.key))])));
   const coefDe = (cle) => coefs[`${contexte}|${cle}`] ?? ((criteres.find((c) => c.key === cle) || {}).coefDefaut ?? 1);
+
+  // Au démarrage : joueurs ajoutés par les utilisateurs
+  useEffect(() => {
+    let annule = false;
+    fetch(`${API}/api/vs-joueurs`)
+      .then((r) => r.json())
+      .then((l) => { if (!annule && Array.isArray(l)) setPartages(l); })
+      .catch(() => {});
+    return () => { annule = true; };
+  }, []);
 
   // Au démarrage : chiffres déjà trouvés par le serveur pour les joueurs en activité
   useEffect(() => {
@@ -330,7 +360,7 @@ ${w.texte}`;
     }
   };
 
-  const ajouterLibre = () => {
+  const ajouterLibre = async () => {
     const titre = formLibre?.titre || '';
     const nom = nomPropre(titre || formLibre?.nom || '');
     if (!nom) return;
@@ -338,6 +368,25 @@ ${w.texte}`;
     const memeMode = (t) => t.mode === mode && (mode !== 'saison' || t.saisonId === saisonId);
     const exact = dejaDansBase(nom).find((t) => memeMode(t) && norm(t.nom) === norm(nom));
     if (exact) { allerVers(exact); return; }
+    // All Time / En activité : c'est le serveur qui cherche (Wikipédia + IA), vérifie s'il joue encore et l'enregistre pour tous
+    if (mode !== 'saison') {
+      setAjoutServeur(nom);
+      setFormLibre(null);
+      setSuggestions([]);
+      try {
+        const r = await fetch(`${API}/api/vs-joueur?nom=${encodeURIComponent(nom)}&poste=${encodeURIComponent(poste)}${titre ? `&titre=${encodeURIComponent(titre)}` : ''}`);
+        const d = await r.json();
+        if (!r.ok || !d.cle) throw new Error(d.erreur || 'erreur');
+        setPartages((p) => [...p.filter((x) => x.cle !== d.cle), d]);
+        const idNouveau = `${d.mode === 'alltime' ? 'at' : 'ac'}|${d.poste}|${d.nom}`;
+        if (d.mode !== mode) { changerContexte(() => setMode(d.mode)); setChoix([idNouveau]); }
+        else setChoix((c) => (c.includes(idNouveau) ? c : c.length < 3 ? [...c, idNouveau] : c));
+        setAjoutServeur('');
+        return;
+      } catch (e) {
+        setAjoutServeur(''); // le serveur n'a pas réussi : on retombe sur la recherche depuis l'appareil, comme avant
+      }
+    }
     const id = `${contexte}|libre|${Date.now()}`;
     const drapeauSaisi = (formLibre.drapeau || '').trim();
     const auto = mode !== 'saison' && getComment ? 'charge' : undefined;
@@ -400,13 +449,14 @@ ${w.texte}`;
               <Rond nom={j.nom} drapeau={j.drapeau} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600 }}>{j.nom}</div>
-                <div style={S.petit}>{j.libre ? (j.auto === 'charge' ? '⏳ Recherche des chiffres…' : j.auto === 'ok' ? '✨ Ajouté par toi, prérempli par l\'IA' : j.auto === 'erreur' ? 'Ajouté par toi, préremplissage impossible' : 'Ajouté par toi') : j.club || ''}</div>
+                <div style={S.petit}>{j.libre ? (j.auto === 'charge' ? '⏳ Recherche des chiffres…' : j.auto === 'ok' ? '✨ Ajouté par toi, prérempli par l\'IA' : j.auto === 'erreur' ? 'Ajouté par toi, préremplissage impossible' : 'Ajouté par toi') : j.partage ? '🆕 Ajouté automatiquement, à vérifier' : j.club || ''}</div>
               </div>
               <div style={{ fontSize: 20 }}>{pris ? '✅' : '⬜'}</div>
             </div>
           );
         })}
       </div>
+      {ajoutServeur && <div style={{ ...S.carte, fontSize: 13 }}>⏳ Recherche de {ajoutServeur} sur Wikipédia… (jusqu'à 30 secondes)</div>}
       {formLibre ? (
         <div style={S.carte}>
           <input style={{ ...S.champ, marginBottom: 8 }} placeholder="Nom du joueur (ex. Kylian Mbappé)" value={formLibre.nom || ''} onChange={(e) => setFormLibre({ ...formLibre, nom: e.target.value, titre: '' })} />
@@ -439,7 +489,7 @@ ${w.texte}`;
             <button style={S.bouton(true)} onClick={ajouterLibre}>Ajouter</button>
             <button style={S.bouton(false)} onClick={() => { setFormLibre(null); setSuggestions([]); }}>Annuler</button>
           </div>
-          <div style={{ ...S.petit, marginTop: 6 }}>{mode !== 'saison' && getComment ? 'Les chiffres seront préremplis depuis Wikipédia : à vérifier.' : 'Tu saisiras ses chiffres à l\'étape suivante.'}</div>
+          <div style={{ ...S.petit, marginTop: 6 }}>{mode !== 'saison' ? 'Le serveur cherche ses chiffres sur Wikipédia et l\'enregistre pour tous les utilisateurs (badge « à vérifier »).' : 'Tu saisiras ses chiffres à l\'étape suivante.'}</div>
         </div>
       ) : (
         <button style={{ ...S.bouton(false), marginBottom: 10 }} onClick={() => setFormLibre({})}>➕ Ajouter un joueur</button>

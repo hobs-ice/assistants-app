@@ -1,7 +1,7 @@
 {
- "genere": "2026-12-30",
+ "genere": "2026-12-31",
  "alltime": {
-  "date": "30/12/2026",
+  "date": "31/12/2026",
   "criteres": {
    "offensif": [
     {
@@ -363,7 +363,8 @@
       "titres": 2,
       "buts_match": 0.923,
       "prix_club": null
-     }
+     },
+     "matchs": 840
     },
     {
      "nom": "Diego Maradona",
@@ -380,7 +381,8 @@
       "titres": 6,
       "buts_match": 0.507,
       "prix_club": null
-     }
+     },
+     "matchs": 680
     },
     {
      "nom": "Didier Drogba",
@@ -397,7 +399,8 @@
       "titres": 7,
       "buts_match": 0.463,
       "prix_club": 2
-     }
+     },
+     "matchs": 793
     },
     {
      "nom": "George Weah",
@@ -414,7 +417,8 @@
       "titres": 3,
       "buts_match": 0.459,
       "prix_club": null
-     }
+     },
+     "matchs": 630
     },
     {
      "nom": "Samuel Eto'o",
@@ -431,7 +435,8 @@
       "titres": null,
       "buts_match": 0.486,
       "prix_club": null
-     }
+     },
+     "matchs": 872
     },
     {
      "nom": "Ronaldo (Brésil)",
@@ -448,7 +453,8 @@
       "titres": 1,
       "buts_match": 0.71,
       "prix_club": null
-     }
+     },
+     "matchs": 482
     },
     {
      "nom": "Wayne Rooney",
@@ -465,7 +471,8 @@
       "titres": 7,
       "buts_match": 0.414,
       "prix_club": 2
-     }
+     },
+     "matchs": 883
     },
     {
      "nom": "Zlatan Ibrahimović",
@@ -482,7 +489,8 @@
       "titres": 17,
       "buts_match": 0.58,
       "prix_club": null
-     }
+     },
+     "matchs": 988
     },
     {
      "nom": "Marco van Basten",
@@ -499,7 +507,8 @@
       "titres": 1,
       "buts_match": 0.696,
       "prix_club": null
-     }
+     },
+     "matchs": 431
     },
     {
      "nom": "Andriy Shevchenko",
@@ -516,7 +525,8 @@
       "titres": 7,
       "buts_match": 0.509,
       "prix_club": null
-     }
+     },
+     "matchs": 676
     },
     {
      "nom": "Gabriel Batistuta",
@@ -533,7 +543,8 @@
       "titres": 2,
       "buts_match": 0.564,
       "prix_club": null
-     }
+     },
+     "matchs": 629
     },
     {
      "nom": "Alan Shearer",
@@ -550,7 +561,8 @@
       "titres": 4,
       "buts_match": 0.513,
       "prix_club": 3
-     }
+     },
+     "matchs": 797
     },
     {
      "nom": "Ruud van Nistelrooy",
@@ -567,7 +579,8 @@
       "titres": 3,
       "buts_match": 0.58,
       "prix_club": 2
-     }
+     },
+     "matchs": 662
     },
     {
      "nom": "Ruud Gullit",
@@ -584,7 +597,8 @@
       "titres": 2,
       "buts_match": 0.368,
       "prix_club": 1
-     }
+     },
+     "matchs": 642
     },
     {
      "nom": "David Villa",
@@ -601,7 +615,8 @@
       "titres": 2,
       "buts_match": 0.511,
       "prix_club": null
-     }
+     },
+     "matchs": 863
     },
     {
      "nom": "Fernando Torres",
@@ -618,7 +633,8 @@
       "titres": 0,
       "buts_match": 0.343,
       "prix_club": 1
-     }
+     },
+     "matchs": 878
     },
     {
      "nom": "Miroslav Klose",
@@ -635,7 +651,8 @@
       "titres": 2,
       "buts_match": 0.409,
       "prix_club": null
-     }
+     },
+     "matchs": 805
     },
     {
      "nom": "Hristo Stoichkov",
@@ -652,7 +669,8 @@
       "titres": 6,
       "buts_match": 0.473,
       "prix_club": null
-     }
+     },
+     "matchs": 700
     },
     {
      "nom": "Dimitar Berbatov",
@@ -669,7 +687,8 @@
       "titres": 7,
       "buts_match": 0.439,
       "prix_club": 1
-     }
+     },
+     "matchs": 736
     },
     {
      "nom": "Sergio Agüero",
@@ -686,7 +705,8 @@
       "titres": 1,
       "buts_match": 0.544,
       "prix_club": 2
-     }
+     },
+     "matchs": 802
     },
     {
      "nom": "Robin van Persie",
@@ -703,7 +723,8 @@
       "titres": 3,
       "buts_match": 0.463,
       "prix_club": 3
-     }
+     },
+     "matchs": 695
     },
     {
      "nom": "Gonzalo Higuaín",
@@ -720,7 +741,8 @@
       "titres": 0,
       "buts_match": 0.466,
       "prix_club": 2
-     }
+     },
+     "matchs": 785
     },
     {
      "nom": "Radamel Falcao",
@@ -737,7 +759,8 @@
       "titres": 0,
       "buts_match": 0.48,
       "prix_club": null
-     }
+     },
+     "matchs": 740
     }
    ],
    "ailier_gauche": [
@@ -756,7 +779,8 @@
       "titres": 3,
       "buts_match": 0.176,
       "prix_club": 2
-     }
+     },
+     "matchs": 1031
     },
     {
      "nom": "Francisco Gento",
@@ -773,7 +797,8 @@
       "titres": 0,
       "buts_match": 0.3,
       "prix_club": null
-     }
+     },
+     "matchs": 613
     },
     {
      "nom": "Franck Ribéry",
@@ -790,7 +815,8 @@
       "titres": 8,
       "buts_match": 0.223,
       "prix_club": null
-     }
+     },
+     "matchs": 793
     },
     {
      "nom": "Eden Hazard",
@@ -807,7 +833,8 @@
       "titres": 7,
       "buts_match": 0.267,
       "prix_club": 6
-     }
+     },
+     "matchs": 748
     },
     {
      "nom": "David Ginola",
@@ -824,7 +851,8 @@
       "titres": 4,
       "buts_match": 0.163,
       "prix_club": 1
-     }
+     },
+     "matchs": 552
     },
     {
      "nom": "John Barnes",
@@ -841,7 +869,8 @@
       "titres": 3,
       "buts_match": 0.253,
       "prix_club": null
-     }
+     },
+     "matchs": 834
     },
     {
      "nom": "Marc Overmars",
@@ -858,7 +887,8 @@
       "titres": 1,
       "buts_match": 0.195,
       "prix_club": 1
-     }
+     },
+     "matchs": 627
     },
     {
      "nom": "Robert Pirès",
@@ -875,7 +905,8 @@
       "titres": 1,
       "buts_match": 0.233,
       "prix_club": 1
-     }
+     },
+     "matchs": 579
     },
     {
      "nom": "Florent Malouda",
@@ -892,7 +923,8 @@
       "titres": 1,
       "buts_match": 0.163,
       "prix_club": 1
-     }
+     },
+     "matchs": 787
     },
     {
      "nom": "Dragan Džajić",
@@ -909,7 +941,8 @@
       "titres": 1,
       "buts_match": 0.475,
       "prix_club": null
-     }
+     },
+     "matchs": 670
     },
     {
      "nom": "Oleg Blokhin",
@@ -926,7 +959,8 @@
       "titres": 5,
       "buts_match": 0.454,
       "prix_club": null
-     }
+     },
+     "matchs": 647
     },
     {
      "nom": "Dejan Savićević",
@@ -943,7 +977,8 @@
       "titres": 1,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Piet Keizer",
@@ -960,7 +995,8 @@
       "titres": 0,
       "buts_match": 0.387,
       "prix_club": null
-     }
+     },
+     "matchs": 489
     }
    ],
    "ailier_droit": [
@@ -979,7 +1015,8 @@
       "titres": 0,
       "buts_match": 0.378,
       "prix_club": null
-     }
+     },
+     "matchs": 698
     },
     {
      "nom": "Stanley Matthews",
@@ -996,7 +1033,8 @@
       "titres": 3,
       "buts_match": 0.106,
       "prix_club": null
-     }
+     },
+     "matchs": 771
     },
     {
      "nom": "George Best",
@@ -1013,7 +1051,8 @@
       "titres": 2,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Luís Figo",
@@ -1030,7 +1069,8 @@
       "titres": 4,
       "buts_match": 0.177,
       "prix_club": null
-     }
+     },
+     "matchs": 705
     },
     {
      "nom": "Arjen Robben",
@@ -1047,7 +1087,8 @@
       "titres": 1,
       "buts_match": 0.34,
       "prix_club": null
-     }
+     },
+     "matchs": 650
     },
     {
      "nom": "David Beckham",
@@ -1064,7 +1105,8 @@
       "titres": 1,
       "buts_match": 0.174,
       "prix_club": null
-     }
+     },
+     "matchs": 838
     },
     {
      "nom": "Jairzinho",
@@ -1081,7 +1123,8 @@
       "titres": 0,
       "buts_match": 0.495,
       "prix_club": null
-     }
+     },
+     "matchs": 493
     },
     {
      "nom": "Amancio Amaro",
@@ -1098,7 +1141,8 @@
       "titres": 0,
       "buts_match": 0.378,
       "prix_club": null
-     }
+     },
+     "matchs": 621
     },
     {
      "nom": "Kurt Hamrin",
@@ -1115,7 +1159,8 @@
       "titres": 0,
       "buts_match": 0.528,
       "prix_club": null
-     }
+     },
+     "matchs": 504
     },
     {
      "nom": "Joaquín",
@@ -1132,7 +1177,8 @@
       "titres": 0,
       "buts_match": 0.122,
       "prix_club": null
-     }
+     },
+     "matchs": 976
     },
     {
      "nom": "Jimmy Johnstone",
@@ -1149,7 +1195,8 @@
       "titres": 0,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Tom Finney",
@@ -1166,7 +1213,8 @@
       "titres": 2,
       "buts_match": 0.438,
       "prix_club": null
-     }
+     },
+     "matchs": 550
     },
     {
      "nom": "Bruno Conti",
@@ -1183,7 +1231,8 @@
       "titres": 0,
       "buts_match": 0.108,
       "prix_club": null
-     }
+     },
+     "matchs": 527
     },
     {
      "nom": "Claudio Caniggia",
@@ -1200,7 +1249,8 @@
       "titres": 0,
       "buts_match": 0.274,
       "prix_club": null
-     }
+     },
+     "matchs": 434
     },
     {
      "nom": "José Augusto",
@@ -1217,7 +1267,8 @@
       "titres": 0,
       "buts_match": 0.457,
       "prix_club": null
-     }
+     },
+     "matchs": 516
     }
    ],
    "milieu": [
@@ -1236,7 +1287,8 @@
       "titres": 3,
       "buts_match": 0.384,
       "prix_club": null
-     }
+     },
+     "matchs": 854
     },
     {
      "nom": "Andrés Iniesta",
@@ -1253,7 +1305,8 @@
       "titres": 1,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Xavi",
@@ -1270,7 +1323,8 @@
       "titres": 0,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Andrea Pirlo",
@@ -1287,7 +1341,8 @@
       "titres": 3,
       "buts_match": null,
       "prix_club": 1
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Xabi Alonso",
@@ -1304,7 +1359,8 @@
       "titres": 1,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Toni Kroos",
@@ -1321,7 +1377,8 @@
       "titres": 2,
       "buts_match": 0.095,
       "prix_club": null
-     }
+     },
+     "matchs": 832
     },
     {
      "nom": "Kaká",
@@ -1338,7 +1395,8 @@
       "titres": 6,
       "buts_match": 0.318,
       "prix_club": null
-     }
+     },
+     "matchs": 746
     },
     {
      "nom": "Steven Gerrard",
@@ -1355,7 +1413,8 @@
       "titres": 5,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Frank Lampard",
@@ -1372,7 +1431,8 @@
       "titres": 5,
       "buts_match": null,
       "prix_club": 3
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Paul Scholes",
@@ -1389,7 +1449,8 @@
       "titres": 0,
       "buts_match": 0.216,
       "prix_club": null
-     }
+     },
+     "matchs": 784
     },
     {
      "nom": "Michael Ballack",
@@ -1406,7 +1467,8 @@
       "titres": 3,
       "buts_match": 0.274,
       "prix_club": null
-     }
+     },
+     "matchs": 683
     },
     {
      "nom": "Cesc Fàbregas",
@@ -1423,7 +1485,8 @@
       "titres": 0,
       "buts_match": 0.165,
       "prix_club": null
-     }
+     },
+     "matchs": 849
     },
     {
      "nom": "Yaya Touré",
@@ -1440,7 +1503,8 @@
       "titres": 6,
       "buts_match": null,
       "prix_club": 1
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Bastian Schweinsteiger",
@@ -1457,7 +1521,8 @@
       "titres": 1,
       "buts_match": 0.138,
       "prix_club": null
-     }
+     },
+     "matchs": 740
     },
     {
      "nom": "Wesley Sneijder",
@@ -1474,7 +1539,8 @@
       "titres": 0,
       "buts_match": 0.259,
       "prix_club": 1
-     }
+     },
+     "matchs": 707
     },
     {
      "nom": "Juan Román Riquelme",
@@ -1491,7 +1557,8 @@
       "titres": 7,
       "buts_match": 0.253,
       "prix_club": null
-     }
+     },
+     "matchs": 644
     }
    ],
    "defensif": [
@@ -1510,7 +1577,8 @@
       "coupe_monde": 1,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 768
     },
     {
      "nom": "Carles Puyol",
@@ -1527,7 +1595,8 @@
       "coupe_monde": 1,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 763
     },
     {
      "nom": "John Terry",
@@ -1544,7 +1613,8 @@
       "coupe_monde": 0,
       "titres": 1,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Rio Ferdinand",
@@ -1561,7 +1631,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": 1
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Nemanja Vidić",
@@ -1578,7 +1649,8 @@
       "coupe_monde": 0,
       "titres": 4,
       "prix_club": 1
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Patrice Evra",
@@ -1595,7 +1667,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Philipp Lahm",
@@ -1612,7 +1685,8 @@
       "coupe_monde": 1,
       "titres": 1,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Javier Zanetti",
@@ -1629,7 +1703,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": 1
-     }
+     },
+     "matchs": 1102
     },
     {
      "nom": "Giorgio Chiellini",
@@ -1646,7 +1721,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Leonardo Bonucci",
@@ -1663,7 +1739,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Fabio Cannavaro",
@@ -1680,7 +1757,8 @@
       "coupe_monde": 1,
       "titres": 3,
       "prix_club": null
-     }
+     },
+     "matchs": 827
     },
     {
      "nom": "Marcelo",
@@ -1697,7 +1775,8 @@
       "coupe_monde": 0,
       "titres": 1,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Cafu",
@@ -1714,7 +1793,8 @@
       "coupe_monde": 2,
       "titres": 1,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Lilian Thuram",
@@ -1731,7 +1811,8 @@
       "coupe_monde": 1,
       "titres": 1,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Ashley Cole",
@@ -1748,7 +1829,8 @@
       "coupe_monde": 0,
       "titres": 1,
       "prix_club": 2
-     }
+     },
+     "matchs": null
     }
    ],
    "gardien": [
@@ -1767,7 +1849,8 @@
       "coupe_monde": 1,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 1103
     },
     {
      "nom": "Iker Casillas",
@@ -1784,7 +1867,8 @@
       "coupe_monde": 1,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 973
     },
     {
      "nom": "Petr Čech",
@@ -1801,7 +1885,8 @@
       "coupe_monde": 0,
       "titres": 9,
       "prix_club": 1
-     }
+     },
+     "matchs": 909
     },
     {
      "nom": "Edwin van der Sar",
@@ -1818,7 +1903,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": 2
-     }
+     },
+     "matchs": 950
     },
     {
      "nom": "Víctor Valdés",
@@ -1835,7 +1921,8 @@
       "coupe_monde": 1,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 596
     },
     {
      "nom": "Oliver Kahn",
@@ -1852,7 +1939,8 @@
       "coupe_monde": 0,
       "titres": 3,
       "prix_club": null
-     }
+     },
+     "matchs": 861
     },
     {
      "nom": "Dida",
@@ -1869,7 +1957,8 @@
       "coupe_monde": 1,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 883
     },
     {
      "nom": "Júlio César",
@@ -1886,7 +1975,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 505
     },
     {
      "nom": "Jens Lehmann",
@@ -1903,7 +1993,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": 1
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Cláudio Taffarel",
@@ -1920,7 +2011,8 @@
       "coupe_monde": 1,
       "titres": 1,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Peter Schmeichel",
@@ -1937,7 +2029,8 @@
       "coupe_monde": 0,
       "titres": 1,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Sepp Maier",
@@ -1954,7 +2047,8 @@
       "coupe_monde": 1,
       "titres": 3,
       "prix_club": null
-     }
+     },
+     "matchs": 680
     },
     {
      "nom": "Ricardo Zamora",
@@ -1971,7 +2065,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Dino Zoff",
@@ -1988,13 +2083,14 @@
       "coupe_monde": 1,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": null
     }
    ]
   }
  },
  "activite": {
-  "date": "30/12/2026",
+  "date": "31/12/2026",
   "criteres": {
    "offensif": [
     {
@@ -2356,7 +2452,8 @@
       "titres": 3,
       "buts_match": 0.809,
       "prix_club": null
-     }
+     },
+     "matchs": 1150
     },
     {
      "nom": "Cristiano Ronaldo",
@@ -2373,7 +2470,8 @@
       "titres": 7,
       "buts_match": 0.746,
       "prix_club": 3
-     }
+     },
+     "matchs": 1300
     },
     {
      "nom": "Mohamed Salah",
@@ -2390,7 +2488,8 @@
       "titres": 11,
       "buts_match": 0.502,
       "prix_club": 6
-     }
+     },
+     "matchs": 829
     },
     {
      "nom": "Luis Suárez",
@@ -2407,7 +2506,8 @@
       "titres": 5,
       "buts_match": 0.571,
       "prix_club": null
-     }
+     },
+     "matchs": 1050
     },
     {
      "nom": "Sadio Mané",
@@ -2424,7 +2524,8 @@
       "titres": 3,
       "buts_match": 0.398,
       "prix_club": 2
-     }
+     },
+     "matchs": 768
     },
     {
      "nom": "Kylian Mbappé",
@@ -2441,7 +2542,8 @@
       "titres": 5,
       "buts_match": 0.765,
       "prix_club": null
-     }
+     },
+     "matchs": 603
     },
     {
      "nom": "Harry Kane",
@@ -2458,7 +2560,8 @@
       "titres": 2,
       "buts_match": 0.699,
       "prix_club": 3
-     }
+     },
+     "matchs": 898
     },
     {
      "nom": "Edinson Cavani",
@@ -2475,126 +2578,134 @@
       "titres": 1,
       "buts_match": 0.52,
       "prix_club": null
-     }
+     },
+     "matchs": 890
     },
     {
      "nom": "Erling Haaland",
      "drapeau": "🇳🇴",
      "source": null,
-     "doute": "Matchs = 395 : reconstitution (379 NBC Sports + 16 à Bryne, 0 but), FBref donne 372 matchs / 309 buts / 60 passes. Passes de Bryne non comptées. I = 5 : PL Player of the Season, PFA, FWA (2022-23), Bundesliga Player of the Season 2020-21, Austrian Footballer of the Year 2019 (PFA/FWA/Autriche à confirmer).",
+     "doute": "Buts/matchs/passes = clubs + sélection (corrigé le 31/12/2026) : buts 317 clubs + 68 sélection, matchs 395 clubs + 61 sélections, passes 63 clubs + 8 sélection. Matchs clubs = 395 : reconstitution (379 NBC Sports + 16 à Bryne, 0 but), FBref donne 372 matchs / 309 buts / 60 passes. Passes de Bryne non comptées. I = 5 : PL Player of the Season, PFA, FWA (2022-23), Bundesliga Player of the Season 2020-21, Austrian Footballer of the Year 2019 (PFA/FWA/Autriche à confirmer).",
      "valeurs": {
-      "buts": 317,
-      "passes": 63,
+      "buts": 385,
+      "passes": 71,
       "trophees_clubs": 11,
       "ligue_champions": 1,
       "trophees_sel": 0,
       "coupe_monde": 0,
       "titres": 6,
-      "buts_match": 0.803,
+      "buts_match": 0.844,
       "prix_club": null
-     }
+     },
+     "matchs": 456
     },
     {
      "nom": "Robert Lewandowski",
      "drapeau": "🇵🇱",
      "source": null,
-     "doute": "Matchs/buts = FBref 822/599 (Lech, Dortmund, Bayern, Barça, Chicago) + Znicz Pruszków 66/38 (RSSSF), le périmètre FBref et celui de RSSSF diffèrent (RSSSF donne 793/575 en août 2023). Passes vides : Znicz non consolidé. I = 2 Meilleur joueur Bundesliga (2019-20, 2020-21) + 12 Joueur polonais de l'année. H = UEFA Men's Player of the Year 2019-20 ; The Best FIFA 2020 et 2021 non comptés.",
+     "doute": "Buts/matchs = clubs + sélection (corrigé le 31/12/2026) : buts 637 clubs + 91 sélection, matchs 888 clubs + 172 sélections ; passes vides. Clubs = FBref 822/599 (Lech, Dortmund, Bayern, Barça, Chicago) + Znicz Pruszków 66/38 (RSSSF), le périmètre FBref et celui de RSSSF diffèrent (RSSSF donne 793/575 en août 2023). Passes vides : Znicz non consolidé. I = 2 Meilleur joueur Bundesliga (2019-20, 2020-21) + 12 Joueur polonais de l'année. H = UEFA Men's Player of the Year 2019-20 ; The Best FIFA 2020 et 2021 non comptés.",
      "valeurs": {
-      "buts": 637,
+      "buts": 728,
       "passes": null,
       "trophees_clubs": 31,
       "ligue_champions": 1,
       "trophees_sel": 0,
       "coupe_monde": 0,
       "titres": 15,
-      "buts_match": 0.717,
+      "buts_match": 0.687,
       "prix_club": null
-     }
+     },
+     "matchs": 1060
     },
     {
      "nom": "Karim Benzema",
      "drapeau": "🇫🇷",
      "source": null,
-     "doute": "Matchs/buts/passes = reconstitution Lyon 148/66, Real 648/354, Al-Ittihad 87/57, Al-Hilal 16/10 ; passes Lyon (27) et Real (165) d'une compilation secondaire. Lyon : 118/56 dans certaines bases. Passes en sélection 13 à 20 selon la source. Sans club depuis le 31/08/2026 (quitté Al-Hilal). H = Joueur UEFA de l'année 2022 + Meilleur joueur LDC 2021-22. I = Di Stéfano 2020 + Ligue 1 2008 + Saudi Pro League 2024-25 + Meilleur joueur français France Football (3) ; Meilleur Français à l'étranger (4) non comptés. G = Ligue des nations 2021.",
+     "doute": "Buts/matchs/passes = clubs + sélection (corrigé le 31/12/2026) : buts 487 clubs + 37 sélection, matchs 899 clubs + 97 sélections, passes 215 clubs + 13 sélection (Opta ; d'autres sources vont jusqu'à 20). Clubs = reconstitution Lyon 148/66, Real 648/354, Al-Ittihad 87/57, Al-Hilal 16/10 ; passes Lyon (27) et Real (165) d'une compilation secondaire. Lyon : 118/56 dans certaines bases. Sans club depuis le 31/08/2026 (quitté Al-Hilal). H = Joueur UEFA de l'année 2022 + Meilleur joueur LDC 2021-22. I = Di Stéfano 2020 + Ligue 1 2008 + Saudi Pro League 2024-25 + Meilleur joueur français France Football (3) ; Meilleur Français à l'étranger (4) non comptés. G = Ligue des nations 2021.",
      "valeurs": {
-      "buts": 487,
-      "passes": 215,
+      "buts": 524,
+      "passes": 228,
       "trophees_clubs": 29,
       "ligue_champions": 5,
       "trophees_sel": 1,
       "coupe_monde": 0,
       "titres": 8,
-      "buts_match": 0.542,
+      "buts_match": 0.526,
       "prix_club": null
-     }
+     },
+     "matchs": 996
     },
     {
      "nom": "Lautaro Martínez",
      "drapeau": "🇦🇷",
      "source": null,
-     "doute": "Matchs/buts = Racing 63/27 + Inter 392/185 (parcours officiel Inter), mais le détail saison par saison de l'Inter donne 381 matchs/182 buts. Passes en club non consolidées (vide). Buts en sélection : 87 sélections/42 buts (Opta) mais catégories = 92 matchs. G = Coupe du monde 2022 + Copa América 2021 et 2024 + Finalissima 2022. H = 0 (aucun prix continental). I = MVP Serie A 2023-24 ; meilleur attaquant Serie A et meilleur buteur non comptés.",
+     "doute": "Buts/matchs = clubs + sélection (corrigé le 31/12/2026) : buts 212 clubs + 42 sélection, matchs 455 clubs + 87 sélections (Opta ; la ventilation par catégorie donne 92 matchs) ; passes vides. Clubs = Racing 63/27 + Inter 392/185 (parcours officiel Inter), mais le détail saison par saison de l'Inter donne 381 matchs/182 buts. Passes en club non consolidées (vide). G = Coupe du monde 2022 + Copa América 2021 et 2024 + Finalissima 2022. H = 0 (aucun prix continental). I = MVP Serie A 2023-24 ; meilleur attaquant Serie A et meilleur buteur non comptés.",
      "valeurs": {
-      "buts": 212,
+      "buts": 254,
       "passes": null,
       "trophees_clubs": 9,
       "ligue_champions": 0,
       "trophees_sel": 3,
       "coupe_monde": 1,
       "titres": 1,
-      "buts_match": 0.466,
+      "buts_match": 0.469,
       "prix_club": null
-     }
+     },
+     "matchs": 542
     },
     {
      "nom": "Julián Álvarez",
      "drapeau": "🇦🇷",
      "source": null,
-     "doute": "Matchs/buts/passes = River 122/54/29 (club) + Man City 103/36/17 (club) + Atlético 124/53/24 (compilation statistique), hors amicaux. F = 5 River (Libertadores 2018, Copa Argentina 2019, Supercoupe 2019, championnat 2021, Trofeo de Campeones 2021) + 6 City ; Libertadores 2018 : à vérifier s'il a joué en équipe première. G = Coupe du monde 2022 + Copa América 2021 et 2024 + Finalissima 2022. H = 2 : meilleur joueur sud-américain 2021 + meilleur joueur d'Amérique 2021 (El País, média). I = meilleur joueur argentin 2021.",
+     "doute": "Buts/matchs/passes = clubs + sélection (corrigé le 31/12/2026) : buts 143 clubs + 19 sélection, matchs 349 clubs + 64 sélections, passes 70 clubs + 3 sélection. Clubs = River 122/54/29 + Man City 103/36/17 + Atlético 124/53/24 (compilation statistique), hors amicaux. F = 5 River (Libertadores 2018, Copa Argentina 2019, Supercoupe 2019, championnat 2021, Trofeo de Campeones 2021) + 6 City ; Libertadores 2018 : à vérifier s'il a joué en équipe première. G = Coupe du monde 2022 + Copa América 2021 et 2024 + Finalissima 2022. H = 2 : meilleur joueur sud-américain 2021 + meilleur joueur d'Amérique 2021 (El País, média). I = meilleur joueur argentin 2021.",
      "valeurs": {
-      "buts": 143,
-      "passes": 70,
+      "buts": 162,
+      "passes": 73,
       "trophees_clubs": 10,
       "ligue_champions": 1,
       "trophees_sel": 3,
       "coupe_monde": 1,
       "titres": 3,
-      "buts_match": 0.41,
+      "buts_match": 0.392,
       "prix_club": null
-     }
+     },
+     "matchs": 413
     },
     {
      "nom": "Victor Osimhen",
      "drapeau": "🇳🇬",
      "source": null,
-     "doute": "Matchs/buts = Wolfsburg 16/0, Charleroi 36/20, Lille 38/18, Napoli 133/76, Galatasaray 85/69 (prêt inclus), relevé nov. 2026. Passes vides : Galatasaray non consolidé. Nigeria A : RSSSF 51 sélections/35 buts retenu, Opta 39/34. F = Serie A 2022-23 + Galatasaray (Süper Lig 2024-25 et 2025-26, Coupe de Turquie 2024-25). G = 0 (Coupe du monde U17 2015 non comptée). H = Joueur africain de l'année CAF 2023. I = Joueur de l'année AIC 2022-23 (association des footballeurs italiens, à confirmer).",
+     "doute": "Buts/matchs = clubs + sélection (corrigé le 31/12/2026) : buts 183 clubs + 35 sélection, matchs 308 clubs + 51 sélections (RSSSF 51/35 retenu, Opta 39/34) ; passes vides. Clubs = Wolfsburg 16/0, Charleroi 36/20, Lille 38/18, Napoli 133/76, Galatasaray 85/69 (prêt inclus), relevé nov. 2026. Passes vides : Galatasaray non consolidé. F = Serie A 2022-23 + Galatasaray (Süper Lig 2024-25 et 2025-26, Coupe de Turquie 2024-25). G = 0 (Coupe du monde U17 2015 non comptée). H = Joueur africain de l'année CAF 2023. I = Joueur de l'année AIC 2022-23 (association des footballeurs italiens, à confirmer).",
      "valeurs": {
-      "buts": 183,
+      "buts": 218,
       "passes": null,
       "trophees_clubs": 4,
       "ligue_champions": 0,
       "trophees_sel": 0,
       "coupe_monde": 0,
       "titres": 2,
-      "buts_match": 0.594,
+      "buts_match": 0.607,
       "prix_club": null
-     }
+     },
+     "matchs": 359
     },
     {
      "nom": "Alexander Isak",
      "drapeau": "🇸🇪",
      "source": null,
-     "doute": "346 matchs/148 buts hors Dortmund II (358/153 avec) ; passes 30 = compilation SportPremi ; 64 sélections incluant amicaux ; I=1 Guldbollen 2025 (Attaquant suédois de l'année 2021 non compté)",
+     "doute": "Buts/matchs/passes = clubs + sélection (corrigé le 31/12/2026) : buts 148 clubs + 19 sélection, matchs 346 clubs + 64 sélections, passes 30 clubs + 8 sélection. Clubs = 346 matchs/148 buts hors Dortmund II (358/153 avec) ; passes = compilation SportPremi ; 64 sélections incluant amicaux ; I=1 Guldbollen 2025 (Attaquant suédois de l'année 2021 non compté)",
      "valeurs": {
-      "buts": 148,
-      "passes": 30,
+      "buts": 167,
+      "passes": 38,
       "trophees_clubs": 2,
       "ligue_champions": 0,
       "trophees_sel": 0,
       "coupe_monde": 0,
       "titres": 1,
-      "buts_match": 0.428,
+      "buts_match": 0.407,
       "prix_club": null
-     }
+     },
+     "matchs": 410
     }
    ],
    "ailier_gauche": [
@@ -2613,7 +2724,8 @@
       "titres": 5,
       "buts_match": 0.592,
       "prix_club": null
-     }
+     },
+     "matchs": 787
     },
     {
      "nom": "Son Heung-min",
@@ -2630,7 +2742,8 @@
       "titres": 10,
       "buts_match": 0.367,
       "prix_club": 3
-     }
+     },
+     "matchs": 826
     },
     {
      "nom": "Khvicha Kvaratskhelia",
@@ -2647,7 +2760,8 @@
       "titres": null,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Vinícius Júnior",
@@ -2664,7 +2778,8 @@
       "titres": 2,
       "buts_match": 0.317,
       "prix_club": null
-     }
+     },
+     "matchs": 523
     },
     {
      "nom": "Rafael Leão",
@@ -2681,7 +2796,8 @@
       "titres": 1,
       "buts_match": 0.252,
       "prix_club": null
-     }
+     },
+     "matchs": 385
     },
     {
      "nom": "Nico Williams",
@@ -2698,7 +2814,8 @@
       "titres": null,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Luis Díaz",
@@ -2715,7 +2832,8 @@
       "titres": 0,
       "buts_match": 0.306,
       "prix_club": null
-     }
+     },
+     "matchs": 395
     },
     {
      "nom": "Jérémy Doku",
@@ -2732,7 +2850,8 @@
       "titres": 0,
       "buts_match": 0.14,
       "prix_club": null
-     }
+     },
+     "matchs": 250
     },
     {
      "nom": "Kaoru Mitoma",
@@ -2749,7 +2868,8 @@
       "titres": 0,
       "buts_match": 0.271,
       "prix_club": null
-     }
+     },
+     "matchs": 221
     },
     {
      "nom": "Marcus Rashford",
@@ -2766,7 +2886,8 @@
       "titres": 1,
       "buts_match": 0.303,
       "prix_club": 2
-     }
+     },
+     "matchs": 581
     },
     {
      "nom": "Alejandro Garnacho",
@@ -2783,7 +2904,8 @@
       "titres": null,
       "buts_match": 0.194,
       "prix_club": null
-     }
+     },
+     "matchs": 258
     },
     {
      "nom": "Kingsley Coman",
@@ -2800,7 +2922,8 @@
       "titres": null,
       "buts_match": 0.198,
       "prix_club": null
-     }
+     },
+     "matchs": 501
     },
     {
      "nom": "Jack Grealish",
@@ -2817,7 +2940,8 @@
       "titres": 0,
       "buts_match": 0.122,
       "prix_club": null
-     }
+     },
+     "matchs": 319
     },
     {
      "nom": "Cody Gakpo",
@@ -2834,7 +2958,8 @@
       "titres": 1,
       "buts_match": 0.35,
       "prix_club": null
-     }
+     },
+     "matchs": 357
     },
     {
      "nom": "Marcus Thuram",
@@ -2851,7 +2976,8 @@
       "titres": 0,
       "buts_match": 0.275,
       "prix_club": null
-     }
+     },
+     "matchs": 465
     }
    ],
    "ailier_droit": [
@@ -2870,7 +2996,8 @@
       "titres": 1,
       "buts_match": 0.355,
       "prix_club": null
-     }
+     },
+     "matchs": 211
     },
     {
      "nom": "Michael Olise",
@@ -2887,7 +3014,8 @@
       "titres": 1,
       "buts_match": 0.287,
       "prix_club": 2
-     }
+     },
+     "matchs": 321
     },
     {
      "nom": "Bukayo Saka",
@@ -2904,7 +3032,8 @@
       "titres": 2,
       "buts_match": 0.272,
       "prix_club": 2
-     }
+     },
+     "matchs": 382
     },
     {
      "nom": "Désiré Doué",
@@ -2921,7 +3050,8 @@
       "titres": 0,
       "buts_match": 0.22,
       "prix_club": null
-     }
+     },
+     "matchs": 200
     },
     {
      "nom": "Ousmane Dembélé",
@@ -2938,7 +3068,8 @@
       "titres": 3,
       "buts_match": 0.294,
       "prix_club": null
-     }
+     },
+     "matchs": 483
     },
     {
      "nom": "Bryan Mbeumo",
@@ -2955,7 +3086,8 @@
       "titres": 0,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Antoine Semenyo",
@@ -2972,7 +3104,8 @@
       "titres": 2,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Rodrygo",
@@ -2989,7 +3122,8 @@
       "titres": 0,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Pedro Neto",
@@ -3006,7 +3140,8 @@
       "titres": 0,
       "buts_match": 0.141,
       "prix_club": null
-     }
+     },
+     "matchs": 262
     },
     {
      "nom": "Francisco Conceição",
@@ -3023,7 +3158,8 @@
       "titres": 0,
       "buts_match": 0.146,
       "prix_club": null
-     }
+     },
+     "matchs": 268
     },
     {
      "nom": "Estêvão",
@@ -3040,7 +3176,8 @@
       "titres": 0,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Jarrod Bowen",
@@ -3057,7 +3194,8 @@
       "titres": 0,
       "buts_match": 0.323,
       "prix_club": 2
-     }
+     },
+     "matchs": 461
     },
     {
      "nom": "Noni Madueke",
@@ -3074,7 +3212,8 @@
       "titres": 0,
       "buts_match": 0.201,
       "prix_club": null
-     }
+     },
+     "matchs": 244
     },
     {
      "nom": "Takefusa Kubo",
@@ -3091,7 +3230,8 @@
       "titres": 0,
       "buts_match": 0.129,
       "prix_club": null
-     }
+     },
+     "matchs": 309
     },
     {
      "nom": "Anis Hadj Moussa",
@@ -3108,7 +3248,8 @@
       "titres": 0,
       "buts_match": 0.237,
       "prix_club": null
-     }
+     },
+     "matchs": 211
     },
     {
      "nom": "Ángel Di María",
@@ -3125,7 +3266,8 @@
       "titres": 1,
       "buts_match": 0.252,
       "prix_club": null
-     }
+     },
+     "matchs": 1011
     }
    ],
    "milieu": [
@@ -3144,7 +3286,8 @@
       "titres": 4,
       "buts_match": 0.242,
       "prix_club": null
-     }
+     },
+     "matchs": 401
     },
     {
      "nom": "Rodri",
@@ -3161,7 +3304,8 @@
       "titres": 1,
       "buts_match": 0.075,
       "prix_club": null
-     }
+     },
+     "matchs": 523
     },
     {
      "nom": "Kevin De Bruyne",
@@ -3178,7 +3322,8 @@
       "titres": 6,
       "buts_match": 0.251,
       "prix_club": 4
-     }
+     },
+     "matchs": 820
     },
     {
      "nom": "Pedri",
@@ -3195,7 +3340,8 @@
       "titres": 0,
       "buts_match": 0.102,
       "prix_club": null
-     }
+     },
+     "matchs": 343
     },
     {
      "nom": "Bruno Fernandes",
@@ -3212,7 +3358,8 @@
       "titres": 5,
       "buts_match": 0.312,
       "prix_club": 5
-     }
+     },
+     "matchs": 737
     },
     {
      "nom": "Declan Rice",
@@ -3229,7 +3376,8 @@
       "titres": 0,
       "buts_match": 0.089,
       "prix_club": 5
-     }
+     },
+     "matchs": 508
     },
     {
      "nom": "Federico Valverde",
@@ -3246,7 +3394,8 @@
       "titres": 0,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Joshua Kimmich",
@@ -3263,7 +3412,8 @@
       "titres": 1,
       "buts_match": 0.091,
       "prix_club": null
-     }
+     },
+     "matchs": 685
     },
     {
      "nom": "Jamal Musiala",
@@ -3280,7 +3430,8 @@
       "titres": 2,
       "buts_match": 0.286,
       "prix_club": null
-     }
+     },
+     "matchs": 283
     },
     {
      "nom": "Vitinha",
@@ -3297,7 +3448,8 @@
       "titres": 0,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Enzo Fernández",
@@ -3314,7 +3466,8 @@
       "titres": 0,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Martin Ødegaard",
@@ -3331,7 +3484,8 @@
       "titres": 1,
       "buts_match": 0.157,
       "prix_club": null
-     }
+     },
+     "matchs": 554
     },
     {
      "nom": "Alexis Mac Allister",
@@ -3348,7 +3502,8 @@
       "titres": 0,
       "buts_match": null,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Frenkie de Jong",
@@ -3365,7 +3520,8 @@
       "titres": 1,
       "buts_match": 0.058,
       "prix_club": null
-     }
+     },
+     "matchs": 463
     },
     {
      "nom": "Bernardo Silva",
@@ -3382,7 +3538,8 @@
       "titres": 0,
       "buts_match": null,
       "prix_club": 1
-     }
+     },
+     "matchs": null
     }
    ],
    "defensif": [
@@ -3401,7 +3558,8 @@
       "coupe_monde": 0,
       "titres": 3,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Achraf Hakimi",
@@ -3418,7 +3576,8 @@
       "coupe_monde": 0,
       "titres": 2,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Rúben Dias",
@@ -3435,7 +3594,8 @@
       "coupe_monde": 0,
       "titres": 2,
       "prix_club": 1
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "William Saliba",
@@ -3452,7 +3612,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 319
     },
     {
      "nom": "Alessandro Bastoni",
@@ -3469,7 +3630,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 396
     },
     {
      "nom": "Marquinhos",
@@ -3486,7 +3648,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 659
     },
     {
      "nom": "Antonio Rüdiger",
@@ -3503,7 +3666,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 628
     },
     {
      "nom": "Trent Alexander-Arnold",
@@ -3520,7 +3684,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Jules Koundé",
@@ -3537,7 +3702,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Joško Gvardiol",
@@ -3554,7 +3720,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": 1
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Éder Militão",
@@ -3571,7 +3738,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 312
     },
     {
      "nom": "Théo Hernández",
@@ -3588,7 +3756,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Dani Carvajal",
@@ -3605,7 +3774,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Ronald Araújo",
@@ -3622,7 +3792,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": null
     },
     {
      "nom": "Nuno Mendes",
@@ -3639,7 +3810,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 290
     }
    ],
    "gardien": [
@@ -3658,7 +3830,8 @@
       "coupe_monde": 1,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 352
     },
     {
      "nom": "Thibaut Courtois",
@@ -3675,7 +3848,8 @@
       "coupe_monde": 0,
       "titres": 2,
       "prix_club": null
-     }
+     },
+     "matchs": 800
     },
     {
      "nom": "David Raya",
@@ -3692,7 +3866,8 @@
       "coupe_monde": 1,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 466
     },
     {
      "nom": "Emiliano Martínez",
@@ -3709,7 +3884,8 @@
       "coupe_monde": 1,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 435
     },
     {
      "nom": "Vozinha",
@@ -3726,7 +3902,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 502
     },
     {
      "nom": "Joan García",
@@ -3743,7 +3920,8 @@
       "coupe_monde": 1,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 134
     },
     {
      "nom": "Gregor Kobel",
@@ -3760,7 +3938,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 357
     },
     {
      "nom": "Yassine Bounou",
@@ -3777,7 +3956,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 467
     },
     {
      "nom": "Édouard Mendy",
@@ -3794,7 +3974,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 380
     },
     {
      "nom": "Gianluigi Donnarumma",
@@ -3811,7 +3992,8 @@
       "coupe_monde": 0,
       "titres": 1,
       "prix_club": null
-     }
+     },
+     "matchs": 562
     },
     {
      "nom": "Alisson Becker",
@@ -3828,7 +4010,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": 2
-     }
+     },
+     "matchs": 552
     },
     {
      "nom": "Jan Oblak",
@@ -3845,7 +4028,8 @@
       "coupe_monde": 0,
       "titres": 5,
       "prix_club": null
-     }
+     },
+     "matchs": 712
     },
     {
      "nom": "Mike Maignan",
@@ -3862,7 +4046,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 453
     },
     {
      "nom": "André Onana",
@@ -3879,7 +4064,8 @@
       "coupe_monde": 0,
       "titres": 0,
       "prix_club": null
-     }
+     },
+     "matchs": 441
     },
     {
      "nom": "Manuel Neuer",
@@ -3896,7 +4082,8 @@
       "coupe_monde": 1,
       "titres": 2,
       "prix_club": null
-     }
+     },
+     "matchs": 938
     }
    ]
   }
@@ -3905,7 +4092,7 @@
   {
    "id": "2024-2025",
    "label": "Saison 2024-2025",
-   "date": "30/12/2026",
+   "date": "31/12/2026",
    "criteres": {
     "offensif": [
      {
