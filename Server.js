@@ -112,9 +112,25 @@ function withFormatRule(messages) {
   return msgs;
 }
 
+const QUIZ_SERIES_PAR_JOUR = parseInt(process.env.QUIZ_SERIES_PAR_JOUR || '10', 10);
+const quizCompteurs = new Map();
+let quizJour = '';
+function quizAutorise(req) {
+  const jour = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+  if (jour !== quizJour) { quizCompteurs.clear(); quizJour = jour; }
+  const ip = String(req.headers['x-forwarded-for'] || req.ip || 'inconnu').split(',')[0].trim();
+  const n = (quizCompteurs.get(ip) || 0) + 1;
+  if (n > QUIZ_SERIES_PAR_JOUR) return false;
+  quizCompteurs.set(ip, n);
+  return true;
+}
+
 app.post('/api/claude', async (req, res) => {
   try {
     const messages = withFormatRule(req.body.messages || []);
+        if (req.body.qualite === 'haute' && !quizAutorise(req)) {
+      return res.status(429).json({ error: 'limite quotidienne' });
+    }
     const hasImage = messages.some(
       m =>
         Array.isArray(m.content) &&
