@@ -46,14 +46,14 @@ const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5';
 const ANTHROPIC_VISION_MODEL = process.env.ANTHROPIC_VISION_MODEL || 'claude-sonnet-4-6';
 const GROQ_MODELS = [GROQ_MODEL, 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'];
 
-async function callAnthropic(model, messages) {
+async function callAnthropic(model, messages, options = {}) {
   const system = messages
     .filter(m => m.role === 'system')
     .map(m => (typeof m.content === 'string' ? m.content : ''))
     .filter(Boolean)
     .join('\n\n');
   const chat = messages.filter(m => m.role !== 'system');
-  const body = { model, max_tokens: 2000, temperature: 0.7, messages: chat };
+    const body = { model, max_tokens: options.maxTokens || 2000, temperature: options.temperature ?? 0.7, messages: chat };
   if (system) body.system = system;
 
   const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -128,11 +128,17 @@ app.post('/api/claude', async (req, res) => {
       return res.json({ content: [{ text }] });
     }
 
-    try {
-      const text = await callAnthropic(ANTHROPIC_MODEL, messages);
-      return res.json({ content: [{ text }] });
-    } catch (e) {
-      console.error('Anthropic a échoué, bascule sur Groq:', e.message);
+       const ANTHROPIC_MODEL_QUIZ = process.env.ANTHROPIC_MODEL_QUIZ || 'claude-sonnet-5-5';
+    const modeles = req.body.qualite === 'haute'
+      ? [ANTHROPIC_MODEL_QUIZ, ANTHROPIC_MODEL]
+      : [ANTHROPIC_MODEL];
+    for (const modele of modeles) {
+      try {
+    const text = await callAnthropic(modele, messages, req.body.qualite === 'haute' ? { maxTokens: 6000, temperature: 0.3 } : {});
+        return res.json({ content: [{ text }] });
+      } catch (e) {
+        console.error('Anthropic a échoué (' + modele + '), suite:', e.message);
+      }
     }
 
     const text = await callGroq(messages);
