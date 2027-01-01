@@ -1050,7 +1050,7 @@ ${String(w.texte).slice(0, 60000)}`;
     const mode = o.actif === false ? 'alltime' : 'activite'; // doute = En activité (revérifié au rafraîchissement)
     const remarques = typeof o.remarques === 'string' ? o.remarques.slice(0, 200) : '';
     const enreg = {
-      cle, nom, titre: w.titre, poste, mode, drapeau: pays, valeurs, matchs_total: matchsTotal, source: w.url,
+      cle, nom: String(w.titre).replace(/ \([^)]*\)$/, ''), titre: w.titre, poste, mode, drapeau: pays, valeurs, matchs_total: matchsTotal, source: w.url,
       doute: `Ajouté automatiquement depuis la page Wikipédia « ${w.titre} », à vérifier. ${o.actif === null || o.actif === undefined ? 'Activité non confirmée. ' : ''}${remarques}`.trim(),
       mis_a_jour: new Date().toISOString(),
     };
@@ -1084,6 +1084,7 @@ app.get('/api/vs-joueurs', async (req, res) => {
     res.json([]);
   }
 });
+
 
 
 
